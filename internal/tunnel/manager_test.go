@@ -3,6 +3,8 @@ package tunnel
 import (
 	"context"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -170,5 +172,97 @@ func TestKillTunnel(t *testing.T) {
 	}
 	if got := len(m.List()); got != 0 {
 		t.Errorf("List() = %d tunnels, want 0", got)
+	}
+}
+
+// TestTunnelEndToEndCaptureInspectReplayAndKill exercises the full
+// tunnel lifecycle through the real Manager -> Inspector -> Ring -> Replay
+// wiring: start tunnel against a live backend, capture a token-authenticated
+// request, inspect it from the ring, replay it, and finally exercise the
+// max_requests auto-kill path.
+func TestTunnelEndToEndCaptureInspectReplayAndKill(t *testing.T) {
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("hello-from-backend"))
+	}))
+	defer backend.Close()
+
+	m := NewManager()
+	m.start = func(ctx context.Context, tid string, opts StartOptions, ins *proxy.Inspector) (string, error) {
+		ins.TargetBase = backend.URL
+		return backend.URL, nil
+	}
+	tr, err := m.StartTunnel(context.Background(), StartOptions{Port: 3000, MaxRequests: 2, AuthToken: "s3cret"})
+	if err != nil {
+		t.Fatalf("StartTunnel: %v", err)
+	}
+	defer func() { _ = m.KillTunnel(tr.ID) }()
+
+	ins := tr.GetInspector()
+	if ins.TargetBase != backend.URL {
+		t.Fatalf("inspector target = %q, want %q", ins.TargetBase, backend.URL)
+	}
+	if ins.AuthToken != "s3cret" {
+		t.Fatalf("inspector auth token = %q, want %q", ins.AuthToken, "s3cret")
+	}
+
+	// Capture request 1 through the inspector (token-authenticated). The
+	// inspector's OnRequest hook fires automatically inside ServeHTTP; with
+	// max_requests=2 the tunnel must stay alive after the first request.
+	rec := httptest.NewRecorder()
+	r := httptest.NewRequest("GET", "http://backend.local/anything?foo=bar", nil)
+	r.URL.RawQuery = "token=s3cret"
+	ins.ServeHTTP(rec, r)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("capture: code = %d, want %d (auth passed, backend reached)", rec.Code, http.StatusOK)
+	}
+	if body := rec.Body.String(); body != "hello-from-backend" {
+		t.Fatalf("capture: body = %q, want %q", body, "hello-from-backend")
+	}
+
+	// Inspect: the captured request should be in the ring.
+	entries := ins.Ring.List(10, false)
+	if len(entries) != 1 {
+		t.Fatalf("ring entries = %d, want 1", len(entries))
+	}
+	cap := entries[0]
+	if cap.ResponseStatus != http.StatusOK {
+		t.Fatalf("captured response status = %d, want %d", cap.ResponseStatus, http.StatusOK)
+	}
+
+	// Replay the captured request back to the backend.
+	status, hdrs, body, _, err := ins.Replay(cap, "")
+	if err != nil {
+		t.Fatalf("Replay: %v", err)
+	}
+	if status != http.StatusOK {
+		t.Fatalf("replay: status = %d, want %d", status, http.StatusOK)
+	}
+	if body != "hello-from-backend" {
+		t.Fatalf("replay: body = %q, want %q", body, "hello-from-backend")
+	}
+	if len(hdrs) == 0 {
+		t.Fatal("replay: expected response headers to be returned")
+	}
+
+	// Tunnel should still be alive: one captured request consumed one of
+	// max_requests=2 (the hook fired from inside ServeHTTP).
+	if m.Get(tr.ID) == nil {
+		t.Fatal("tunnel should still be alive after 1 of 2 requests")
+	}
+
+	// Capture request 2 -> hits max_requests -> auto-kill.
+	rec2 := httptest.NewRecorder()
+	r2 := httptest.NewRequest("GET", "http://backend.local/second", nil)
+	r2.URL.RawQuery = "token=s3cret"
+	ins.ServeHTTP(rec2, r2)
+	if rec2.Code != http.StatusOK {
+		t.Fatalf("capture2: code = %d, want %d", rec2.Code, http.StatusOK)
+	}
+	if m.Get(tr.ID) != nil {
+		t.Fatal("tunnel should have been killed after reaching max_requests")
+	}
+	if got := len(m.List()); got != 0 {
+		t.Errorf("List() = %d tunnels after kill, want 0", got)
 	}
 }
