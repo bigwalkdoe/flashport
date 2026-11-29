@@ -40,23 +40,35 @@ func (h *Handlers) exposeLocalPort(ctx context.Context, args map[string]interfac
 		return "", fmt.Errorf("port is required (number)")
 	}
 	port := int(portF)
+	if port < 1 || port > 65535 {
+		return "", fmt.Errorf("port must be between 1 and 65535")
+	}
 	modeStr, _ := args["mode"].(string)
 	if modeStr == "" {
 		modeStr = "public"
+	}
+	if modeStr != "public" && modeStr != "p2p" {
+		return "", fmt.Errorf("mode must be 'public' or 'p2p'")
 	}
 	ttl := 15
 	if v, ok := args["ttl_minutes"].(float64); ok {
 		ttl = int(v)
 	}
+	if ttl < 1 || ttl > 60 {
+		return "", fmt.Errorf("ttl_minutes must be between 1 and 60")
+	}
 	maxReq := 0
 	if v, ok := args["max_requests"].(float64); ok {
 		maxReq = int(v)
+		if maxReq < 1 {
+			return "", fmt.Errorf("max_requests must be >= 1 when provided")
+		}
 	}
 	t, err := h.Mgr.StartTunnel(ctx, tunnel.StartOptions{
-		Port:        port,
-		Mode:        tunnel.Mode(modeStr),
-		TTLMins:     ttl,
-		MaxRequests: maxReq,
+		Port:         port,
+		Mode:         tunnel.Mode(modeStr),
+		TTLMins:      ttl,
+		MaxRequests:  maxReq,
 	})
 	if err != nil {
 		return "", err
@@ -68,7 +80,10 @@ func (h *Handlers) exposeLocalPort(ctx context.Context, args map[string]interfac
 		"expires_at":   t.ExpiresAt.Format("2006-01-02T15:04:05Z07:00"),
 		"max_requests": t.MaxRequests,
 	}
-	b, _ := json.MarshalIndent(out, "", "  ")
+	b, err := json.MarshalIndent(out, "", "  ")
+	if err != nil {
+		return "", fmt.Errorf("encode response: %w", err)
+	}
 	return string(b), nil
 }
 
@@ -85,10 +100,22 @@ func (h *Handlers) inspectTraffic(args map[string]interface{}) (string, error) {
 	if v, ok := args["limit"].(float64); ok {
 		limit = int(v)
 	}
+	if limit < 1 {
+		limit = 1
+	}
+	if limit > 50 {
+		limit = 50
+	}
 	statusFilter, _ := args["status_filter"].(string)
+	if statusFilter != "" && statusFilter != "all" && statusFilter != "errors_only" {
+		return "", fmt.Errorf("status_filter must be 'all' or 'errors_only'")
+	}
 	errorsOnly := statusFilter == "errors_only"
 	list := t.GetInspector().Ring.List(limit, errorsOnly)
-	b, _ := json.MarshalIndent(list, "", "  ")
+	b, err := json.MarshalIndent(list, "", "  ")
+	if err != nil {
+		return "", fmt.Errorf("encode response: %w", err)
+	}
 	return string(b), nil
 }
 

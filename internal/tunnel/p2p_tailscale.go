@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/bigwalkdoe/flashport-mcp/internal/proxy"
 	"tailscale.com/tsnet"
@@ -39,7 +40,13 @@ func startP2PTunnel(ctx context.Context, tid string, port int, ins *proxy.Inspec
 		return "", fmt.Errorf("tsnet listen failed: %w", err)
 	}
 	go func() {
-		hs := &http.Server{Handler: ins}
+		hs := &http.Server{
+			Handler:           ins,
+			ReadHeaderTimeout: 10 * time.Second,
+			ReadTimeout:       30 * time.Second,
+			WriteTimeout:      60 * time.Second,
+			IdleTimeout:       60 * time.Second,
+		}
 		_ = hs.Serve(ln)
 	}()
 

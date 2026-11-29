@@ -23,7 +23,13 @@ func startPublicTunnel(ctx context.Context, port int, ins *proxy.Inspector) (str
 	}
 	localAddr := ln.Addr().String()
 
-	srv := &http.Server{Handler: ins}
+	srv := &http.Server{
+		Handler:           ins,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
 	go func() {
 		_ = srv.Serve(ln)
 	}()

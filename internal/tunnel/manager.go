@@ -116,6 +116,9 @@ func (m *Manager) StartTunnel(ctx context.Context, opts StartOptions) (*Tunnel, 
 	if opts.TTLMins > 60 {
 		opts.TTLMins = 60
 	}
+	if opts.MaxRequests < 0 {
+		opts.MaxRequests = 0
+	}
 	ins := proxy.NewInspector(opts.Port)
 	tid := genTunnelID()
 	tCtx, cancel := context.WithTimeout(ctx, time.Duration(opts.TTLMins)*time.Minute)
