@@ -39,10 +39,22 @@ func (t *Tunnel) GetInspector() *proxy.Inspector {
 type Manager struct {
 	mu      sync.Mutex
 	tunnels map[string]*Tunnel
+	start   func(ctx context.Context, tid string, opts StartOptions, ins *proxy.Inspector) (string, error)
 }
 
 func NewManager() *Manager {
-	return &Manager{tunnels: make(map[string]*Tunnel)}
+	return &Manager{tunnels: make(map[string]*Tunnel), start: startBackend}
+}
+
+func startBackend(ctx context.Context, tid string, opts StartOptions, ins *proxy.Inspector) (string, error) {
+	switch opts.Mode {
+	case ModePublic:
+		return startPublicTunnel(ctx, opts.Port, ins)
+	case ModeP2P:
+		return startP2PTunnel(ctx, tid, opts.Port, ins)
+	default:
+		return "", fmt.Errorf("unknown mode: %s", opts.Mode)
+	}
 }
 
 func genTunnelID() string {
@@ -144,16 +156,7 @@ func (m *Manager) StartTunnel(ctx context.Context, opts StartOptions) (*Tunnel, 
 		}
 	}
 
-	var publicURL string
-	var err error
-	if opts.Mode == ModePublic {
-		publicURL, err = startPublicTunnel(tCtx, opts.Port, ins)
-	} else if opts.Mode == ModeP2P {
-		publicURL, err = startP2PTunnel(tCtx, tid, opts.Port, ins)
-	} else {
-		cancel()
-		return nil, fmt.Errorf("unknown mode: %s", opts.Mode)
-	}
+	publicURL, err := m.start(tCtx, tid, opts, ins)
 	if err != nil {
 		cancel()
 		return nil, err
