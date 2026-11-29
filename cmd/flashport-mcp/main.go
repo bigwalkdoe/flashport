@@ -14,6 +14,13 @@ import (
 	"github.com/bigwalkdoe/flashport-mcp/internal/tunnel"
 )
 
+func debugLogf(format string, args ...any) {
+	if os.Getenv("FLASHPORT_MCP_DEBUG") == "" {
+		return
+	}
+	fmt.Fprintf(os.Stderr, "flashport-mcp debug: "+format+"\n", args...)
+}
+
 type JSONRPCRequest struct {
 	JSONRPC string          `json:"jsonrpc"`
 	ID      interface{}     `json:"id,omitempty"`
@@ -57,17 +64,25 @@ func main() {
 				_ = mgr.KillTunnel("all")
 				return
 			}
+			fmt.Fprintln(os.Stderr, "flashport-mcp: read error:", err)
 			continue
 		}
 		var req JSONRPCRequest
 		if err := json.Unmarshal(line, &req); err != nil {
+			resp := &JSONRPCResponse{
+				JSONRPC: "2.0",
+				Error:   &RPCError{Code: -32700, Message: "parse error"},
+			}
+			b, _ := json.Marshal(resp)
+			_, _ = writer.Write(b)
+			_, _ = writer.Write([]byte("\n"))
 			continue
 		}
 		resp := handleRequest(ctx, req, handlers)
 		if resp != nil {
 			b, _ := json.Marshal(resp)
-			writer.Write(b)
-			writer.Write([]byte("\n"))
+			_, _ = writer.Write(b)
+			_, _ = writer.Write([]byte("\n"))
 		}
 	}
 }
@@ -75,6 +90,7 @@ func main() {
 func handleRequest(ctx context.Context, req JSONRPCRequest, handlers *mcp.Handlers) *JSONRPCResponse {
 	switch req.Method {
 	case "initialize":
+		debugLogf("initialize")
 		return &JSONRPCResponse{
 			JSONRPC: "2.0",
 			ID:      req.ID,
@@ -90,8 +106,10 @@ func handleRequest(ctx context.Context, req JSONRPCRequest, handlers *mcp.Handle
 			},
 		}
 	case "notifications/initialized":
+		debugLogf("notifications/initialized")
 		return nil // no response
 	case "tools/list":
+		debugLogf("tools/list")
 		return &JSONRPCResponse{
 			JSONRPC: "2.0",
 			ID:      req.ID,
@@ -111,6 +129,7 @@ func handleRequest(ctx context.Context, req JSONRPCRequest, handlers *mcp.Handle
 				Error:   &RPCError{Code: -32602, Message: "invalid params"},
 			}
 		}
+		debugLogf("tools/call name=%s", params.Name)
 		resultText, err := handlers.CallTool(ctx, params.Name, params.Arguments)
 		if err != nil {
 			return &JSONRPCResponse{
@@ -134,6 +153,7 @@ func handleRequest(ctx context.Context, req JSONRPCRequest, handlers *mcp.Handle
 			},
 		}
 	default:
+		debugLogf("unknown method: %s", req.Method)
 		return &JSONRPCResponse{
 			JSONRPC: "2.0",
 			ID:      req.ID,

@@ -139,18 +139,24 @@ func (h *Handlers) replayRequest(args map[string]interface{}) (string, error) {
 		return "", err
 	}
 	out := map[string]interface{}{
-		"status_code":     status,
+		"status_code":      status,
 		"response_headers": hdrs,
-		"response_body":   body,
-		"duration_ms":     ms,
+		"response_body":    body,
+		"duration_ms":      ms,
 	}
-	b, _ := json.MarshalIndent(out, "", "  ")
+	b, err := json.MarshalIndent(out, "", "  ")
+	if err != nil {
+		return "", fmt.Errorf("encode response: %w", err)
+	}
 	return string(b), nil
 }
 
 func (h *Handlers) listTunnels() (string, error) {
 	list := h.Mgr.List()
-	b, _ := json.MarshalIndent(list, "", "  ")
+	b, err := json.MarshalIndent(list, "", "  ")
+	if err != nil {
+		return "", fmt.Errorf("encode response: %w", err)
+	}
 	return string(b), nil
 }
 
@@ -163,5 +169,10 @@ func (h *Handlers) killTunnel(args map[string]interface{}) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return fmt.Sprintf(`{"killed":"%s"}`, tid), nil
+	out := map[string]string{"killed": tid}
+	b, err := json.Marshal(out)
+	if err != nil {
+		return "", fmt.Errorf("encode response: %w", err)
+	}
+	return string(b), nil
 }
