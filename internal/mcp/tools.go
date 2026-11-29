@@ -90,7 +90,10 @@ func ListTools() []Tool {
 			InputSchema: map[string]interface{}{
 				"type": "object",
 				"properties": map[string]interface{}{
-					"tunnel_id": map[string]interface{}{"type": "string"},
+					"tunnel_id": map[string]interface{}{
+						"type":        "string",
+						"description": "Tunnel id from expose_local_port, or \"all\" to stop every active tunnel.",
+					},
 				},
 				"required": []string{"tunnel_id"},
 			},
