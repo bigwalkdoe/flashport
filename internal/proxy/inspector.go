@@ -19,20 +19,20 @@ const (
 )
 
 type CapturedRequest struct {
-	RequestID      string              `json:"request_id"`
-	Timestamp      time.Time           `json:"timestamp"`
-	Method         string              `json:"method"`
-	Path           string              `json:"path"`
-	Query          string              `json:"query"`
-	Headers        http.Header         `json:"headers"` // redacted
-	RequestBody    string              `json:"request_body"`
-	ResponseStatus int                 `json:"response_status"`
-	ResponseBody   string              `json:"response_body"`
-	DurationMS     int64               `json:"duration_ms"`
+	RequestID      string      `json:"request_id"`
+	Timestamp      time.Time   `json:"timestamp"`
+	Method         string      `json:"method"`
+	Path           string      `json:"path"`
+	Query          string      `json:"query"`
+	Headers        http.Header `json:"headers"` // redacted
+	RequestBody    string      `json:"request_body"`
+	ResponseStatus int         `json:"response_status"`
+	ResponseBody   string      `json:"response_body"`
+	DurationMS     int64       `json:"duration_ms"`
 
 	// raw (not exported in JSON) for replay
-	rawHeaders    http.Header
-	rawBody       []byte
+	rawHeaders http.Header
+	rawBody    []byte
 }
 
 type RingBuffer struct {
@@ -168,11 +168,11 @@ func (ins *Inspector) Replay(cap *CapturedRequest, overrideBody string) (status 
 func (ins *Inspector) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	start := time.Now()
 	capReq := &CapturedRequest{
-		RequestID: genID(),
-		Timestamp: start,
-		Method:    r.Method,
-		Path:      r.URL.Path,
-		Query:     r.URL.RawQuery,
+		RequestID:  genID(),
+		Timestamp:  start,
+		Method:     r.Method,
+		Path:       r.URL.Path,
+		Query:      r.URL.RawQuery,
 		rawHeaders: r.Header.Clone(),
 	}
 
@@ -198,13 +198,23 @@ func (ins *Inspector) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad target", http.StatusBadGateway)
 		return
 	}
+	// Preserve the scheme reported by the tunnel in front of us (cloudflared
+	// sets this); otherwise derive it from the connection. p2p tunnels serve
+	// plain HTTP inside the tailnet, so a hardcoded "https" would be wrong.
+	forwardedProto := r.Header.Get("X-Forwarded-Proto")
+	if forwardedProto == "" {
+		forwardedProto = "http"
+		if r.TLS != nil {
+			forwardedProto = "https"
+		}
+	}
 	proxy := httputil.NewSingleHostReverseProxy(target)
 	origDirector := proxy.Director
 	proxy.Director = func(req *http.Request) {
 		origDirector(req)
 		req.Host = target.Host
 		req.Header.Set("X-Forwarded-Host", r.Host)
-		req.Header.Set("X-Forwarded-Proto", "https")
+		req.Header.Set("X-Forwarded-Proto", forwardedProto)
 		// keep original signature headers as-is (they are in req.Header)
 	}
 

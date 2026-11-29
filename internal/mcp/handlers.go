@@ -65,10 +65,10 @@ func (h *Handlers) exposeLocalPort(ctx context.Context, args map[string]interfac
 		}
 	}
 	t, err := h.Mgr.StartTunnel(ctx, tunnel.StartOptions{
-		Port:         port,
-		Mode:         tunnel.Mode(modeStr),
-		TTLMins:      ttl,
-		MaxRequests:  maxReq,
+		Port:        port,
+		Mode:        tunnel.Mode(modeStr),
+		TTLMins:     ttl,
+		MaxRequests: maxReq,
 	})
 	if err != nil {
 		return "", err

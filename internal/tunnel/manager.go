@@ -97,9 +97,9 @@ func (m *Manager) Get(id string) *Tunnel {
 }
 
 type StartOptions struct {
-	Port       int
-	Mode       Mode
-	TTLMins    int
+	Port        int
+	Mode        Mode
+	TTLMins     int
 	MaxRequests int
 }
 
@@ -172,4 +172,3 @@ func (m *Manager) StartTunnel(ctx context.Context, opts StartOptions) (*Tunnel, 
 
 	return t, nil
 }
-
