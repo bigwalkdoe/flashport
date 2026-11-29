@@ -1,6 +1,8 @@
 # Binaries
 /flashport-mcp
-flashport-mcp
+/flashport-mcp.exe
+/cmd/flashport-mcp/flashport-mcp
+/cmd/flashport-mcp/flashport-mcp.exe
 *.exe
 dist/
 
