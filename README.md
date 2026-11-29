@@ -39,14 +39,19 @@ When testing webhooks or sharing a WIP preview, you shouldn’t have to leave yo
 
 ### Install
 
-**Go (recommended):**
+**npx (recommended — published to npm as `flashport-mcp`):**
+```bash
+npx -y flashport-mcp
+```
+
+> The wrapper does not bundle the Go binary; it locates one on `PATH` or via `FLASHPORT_MCP_BIN`. Install the binary first (Go or prebuilt) or set `FLASHPORT_MCP_BIN` to its path.
+
+**Go:**
 ```bash
 go install github.com/bigwalkdoe/flashport-mcp/cmd/flashport-mcp@latest
 ```
 
 **Prebuilt binaries:** download the archive for your OS/arch from [GitHub Releases](https://github.com/bigwalkdoe/flashport-mcp/releases), extract it, and put `flashport-mcp` on your `PATH`.
-
-> The `npm/` directory contains a wrapper for `npx flashport-mcp`, but the package is not published to npm yet. Until it is, use one of the options above. The wrapper still works from a checkout if `flashport-mcp` is on `PATH` or `FLASHPORT_MCP_BIN` points to it.
 
 **Homebrew (optional tap):** if you publish a tap (e.g. `bigwalkdoe/homebrew-tap`), users can install from there once configured.
 
@@ -70,7 +75,8 @@ FlashPort MCP communicates over **stdio** (JSON-RPC). It speaks the MCP protocol
 {
   "mcpServers": {
     "flashport": {
-      "command": "flashport-mcp",
+      "command": "npx",
+      "args": ["-y", "flashport-mcp"],
       "env": {
         "TS_AUTHKEY": "YOUR_TAILSCALE_AUTH_KEY"
       }
@@ -79,7 +85,7 @@ FlashPort MCP communicates over **stdio** (JSON-RPC). It speaks the MCP protocol
 }
 ```
 
-If `flashport-mcp` is not on your `PATH`, use its absolute path (for `go install`, usually `$(go env GOPATH)/bin/flashport-mcp`).
+To use a locally built binary instead, point `command` at its absolute path (and omit `npx`), or set `FLASHPORT_MCP_BIN` for the npm wrapper.
 
 ### Debug logging
 
