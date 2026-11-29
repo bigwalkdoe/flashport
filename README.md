@@ -72,7 +72,7 @@ FlashPort MCP communicates over **stdio** (JSON-RPC). It speaks the MCP protocol
     "flashport": {
       "command": "flashport-mcp",
       "env": {
-        "TS_AUTHKEY": "tskey-auth-optional-for-p2p-mode"
+        "TS_AUTHKEY": "YOUR_TAILSCALE_AUTH_KEY"
       }
     }
   }
