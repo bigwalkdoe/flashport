@@ -31,13 +31,29 @@ func TestServeHTTPAuthTokenRequired(t *testing.T) {
 		t.Fatalf("code = %d, want %d (unauthorized)", rec.Code, http.StatusUnauthorized)
 	}
 
-	// Correct token -> passes auth (proxy will fail to reach a backend on
-	// 127.0.0.1:1, which is fine for this test; we only care about auth).
+	// Correct token -> passes auth, reaches backend, and is captured.
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("hello-from-backend"))
+	}))
+	defer backend.Close()
+
+	insAuth := &Inspector{
+		TargetBase: backend.URL,
+		Ring:       NewRingBuffer(MaxRingEntries),
+		AuthToken:  "s3cret",
+	}
 	rec = httptest.NewRecorder()
-	r = httptest.NewRequest("GET", "http://example.com/internal?token=s3cret", nil)
+	r = httptest.NewRequest("GET", "http://backend.local/anything?foo=bar", nil)
 	r.URL.RawQuery = "token=s3cret"
-	ins.ServeHTTP(rec, r)
-	if rec.Code == http.StatusUnauthorized {
-		t.Fatalf("code = %d, want auth to pass with correct token", rec.Code)
+	insAuth.ServeHTTP(rec, r)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("code = %d, want 200 (auth passed, backend reached)", rec.Code)
+	}
+	if body := rec.Body.String(); body != "hello-from-backend" {
+		t.Fatalf("body = %q, want hello-from-backend", body)
+	}
+	if entries := insAuth.Ring.List(10, false); len(entries) != 1 {
+		t.Fatalf("captured entries = %d, want 1", len(entries))
 	}
 }
