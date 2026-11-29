@@ -1,0 +1,99 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"testing"
+)
+
+func TestNegotiateProtocolVersion(t *testing.T) {
+	tests := map[string]string{
+		"2024-11-05": "2024-11-05",
+		"2025-03-26": "2025-03-26",
+		"2025-06-18": "2025-06-18",
+		"2025-11-25": "2025-11-25",
+		"2026-07-28": latestProtocolVersion,
+		"":           latestProtocolVersion,
+		"bogus":      latestProtocolVersion,
+	}
+	for requested, want := range tests {
+		if got := negotiateProtocolVersion(requested); got != want {
+			t.Errorf("negotiateProtocolVersion(%q) = %q, want %q", requested, got, want)
+		}
+	}
+}
+
+func TestHandleRequestInitialize(t *testing.T) {
+	params, _ := json.Marshal(map[string]string{"protocolVersion": "2025-06-18"})
+	resp := handleRequest(context.Background(), JSONRPCRequest{
+		JSONRPC: "2.0",
+		ID:      1,
+		Method:  "initialize",
+		Params:  params,
+	}, nil)
+	if resp == nil {
+		t.Fatal("initialize returned no response")
+	}
+	if resp.Error != nil {
+		t.Fatalf("initialize error: %+v", resp.Error)
+	}
+	result, ok := resp.Result.(map[string]interface{})
+	if !ok {
+		t.Fatalf("result has type %T", resp.Result)
+	}
+	if got := result["protocolVersion"]; got != "2025-06-18" {
+		t.Errorf("protocolVersion = %v, want 2025-06-18", got)
+	}
+	if _, ok := result["capabilities"]; !ok {
+		t.Error("capabilities missing")
+	}
+	if _, ok := result["serverInfo"]; !ok {
+		t.Error("serverInfo missing")
+	}
+}
+
+func TestHandleRequestInitializeDefaultsLatest(t *testing.T) {
+	resp := handleRequest(context.Background(), JSONRPCRequest{
+		JSONRPC: "2.0",
+		ID:      1,
+		Method:  "initialize",
+	}, nil)
+	result, ok := resp.Result.(map[string]interface{})
+	if !ok {
+		t.Fatalf("result has type %T", resp.Result)
+	}
+	if got := result["protocolVersion"]; got != latestProtocolVersion {
+		t.Errorf("protocolVersion = %v, want %s", got, latestProtocolVersion)
+	}
+}
+
+func TestHandleRequestPing(t *testing.T) {
+	resp := handleRequest(context.Background(), JSONRPCRequest{JSONRPC: "2.0", ID: 2, Method: "ping"}, nil)
+	if resp == nil || resp.Error != nil {
+		t.Fatalf("ping response = %+v", resp)
+	}
+	result, ok := resp.Result.(map[string]interface{})
+	if !ok {
+		t.Fatalf("result has type %T", resp.Result)
+	}
+	if len(result) != 0 {
+		t.Errorf("ping result = %v, want empty object", result)
+	}
+}
+
+func TestHandleRequestUnknownMethod(t *testing.T) {
+	resp := handleRequest(context.Background(), JSONRPCRequest{JSONRPC: "2.0", ID: 3, Method: "bogus"}, nil)
+	if resp == nil || resp.Error == nil {
+		t.Fatalf("expected error response, got %+v", resp)
+	}
+	if resp.Error.Code != -32601 {
+		t.Errorf("error code = %d, want -32601", resp.Error.Code)
+	}
+}
+
+func TestHandleRequestUnknownNotification(t *testing.T) {
+	resp := handleRequest(context.Background(), JSONRPCRequest{JSONRPC: "2.0", Method: "notifications/cancelled"}, nil)
+	if resp != nil {
+		t.Fatalf("notification produced a response: %+v", resp)
+	}
+}

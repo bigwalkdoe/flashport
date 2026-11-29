@@ -12,5 +12,19 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/bigwalkdoe/flashport-mcp"
-  }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "tunnel",
+    "tunneling",
+    "http",
+    "inspector",
+    "cloudflared",
+    "tailscale",
+    "ai-agents"
+  ]
 }

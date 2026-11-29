@@ -14,6 +14,9 @@ import (
 	"github.com/bigwalkdoe/flashport-mcp/internal/tunnel"
 )
 
+// version is overridden at build time by GoReleaser (see .goreleaser.yaml).
+var version = "dev"
+
 func debugLogf(format string, args ...any) {
 	if os.Getenv("FLASHPORT_MCP_DEBUG") == "" {
 		return
@@ -79,7 +82,7 @@ func main() {
 			continue
 		}
 		resp := handleRequest(ctx, req, handlers)
-		if resp != nil {
+		if resp != nil && req.ID != nil {
 			b, _ := json.Marshal(resp)
 			_, _ = writer.Write(b)
 			_, _ = writer.Write([]byte("\n"))
@@ -87,27 +90,57 @@ func main() {
 	}
 }
 
+// supportedProtocolVersions are the initialize-based MCP revisions this
+// server speaks. MCP 2026-07-28 removed the initialize handshake and uses
+// per-request _meta plus server/discover instead; that revision is not
+// claimed here.
+var supportedProtocolVersions = []string{"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
+
+const latestProtocolVersion = "2025-11-25"
+
+func negotiateProtocolVersion(requested string) string {
+	for _, v := range supportedProtocolVersions {
+		if v == requested {
+			return v
+		}
+	}
+	return latestProtocolVersion
+}
+
 func handleRequest(ctx context.Context, req JSONRPCRequest, handlers *mcp.Handlers) *JSONRPCResponse {
 	switch req.Method {
 	case "initialize":
-		debugLogf("initialize")
+		var params struct {
+			ProtocolVersion string `json:"protocolVersion"`
+		}
+		if len(req.Params) > 0 {
+			_ = json.Unmarshal(req.Params, &params)
+		}
+		pv := negotiateProtocolVersion(params.ProtocolVersion)
+		debugLogf("initialize requested=%s negotiated=%s", params.ProtocolVersion, pv)
 		return &JSONRPCResponse{
 			JSONRPC: "2.0",
 			ID:      req.ID,
 			Result: map[string]interface{}{
-				"protocolVersion": "2024-11-05",
+				"protocolVersion": pv,
 				"capabilities": map[string]interface{}{
 					"tools": map[string]interface{}{},
 				},
 				"serverInfo": map[string]interface{}{
 					"name":    "flashport-mcp",
-					"version": "0.1.0",
+					"version": version,
 				},
 			},
 		}
 	case "notifications/initialized":
 		debugLogf("notifications/initialized")
 		return nil // no response
+	case "ping":
+		return &JSONRPCResponse{
+			JSONRPC: "2.0",
+			ID:      req.ID,
+			Result:  map[string]interface{}{},
+		}
 	case "tools/list":
 		debugLogf("tools/list")
 		return &JSONRPCResponse{
@@ -154,6 +187,10 @@ func handleRequest(ctx context.Context, req JSONRPCRequest, handlers *mcp.Handle
 		}
 	default:
 		debugLogf("unknown method: %s", req.Method)
+		if req.ID == nil {
+			// JSON-RPC notifications must never receive a response.
+			return nil
+		}
 		return &JSONRPCResponse{
 			JSONRPC: "2.0",
 			ID:      req.ID,

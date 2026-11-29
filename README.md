@@ -40,7 +40,7 @@ When testing webhooks or sharing a WIP preview, you shouldn’t have to leave yo
 ### Install
 
 ```bash
-# Run via npx (wrapper locates a local/bundled binary or one on PATH)
+# Run via npx (requires the flashport-mcp binary on PATH, or set FLASHPORT_MCP_BIN)
 npx -y flashport-mcp
 
 # Install with Go (recommended)
@@ -63,7 +63,7 @@ go build ./cmd/flashport-mcp
 
 ## MCP Server Setup
 
-FlashPort MCP communicates over **stdio** (JSON-RPC). Add it to your MCP client configuration.
+FlashPort MCP communicates over **stdio** (JSON-RPC). It supports MCP protocol revisions **2024-11-05 through 2025-11-25** (the `initialize`-based handshake); the 2026-07-28 stateless revision is not yet implemented.
 
 ### Example: Cursor (`.cursor/mcp.json`) or Claude Desktop
 
