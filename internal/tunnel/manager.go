@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"net/url"
 	"sync"
 	"time"
 
@@ -113,6 +114,22 @@ type StartOptions struct {
 	Mode        Mode
 	TTLMins     int
 	MaxRequests int
+	AuthToken   string
+}
+
+// withToken appends an optional shared-secret query parameter to a tunnel URL.
+func withToken(u string, token string) string {
+	if token == "" {
+		return u
+	}
+	parsed, err := url.Parse(u)
+	if err != nil {
+		return u
+	}
+	q := parsed.Query()
+	q.Set("token", token)
+	parsed.RawQuery = q.Encode()
+	return parsed.String()
 }
 
 func (m *Manager) StartTunnel(ctx context.Context, opts StartOptions) (*Tunnel, error) {
@@ -132,6 +149,7 @@ func (m *Manager) StartTunnel(ctx context.Context, opts StartOptions) (*Tunnel, 
 		opts.MaxRequests = 0
 	}
 	ins := proxy.NewInspector(opts.Port)
+	ins.AuthToken = opts.AuthToken
 	tid := genTunnelID()
 	tCtx, cancel := context.WithTimeout(ctx, time.Duration(opts.TTLMins)*time.Minute)
 
@@ -161,7 +179,7 @@ func (m *Manager) StartTunnel(ctx context.Context, opts StartOptions) (*Tunnel, 
 		cancel()
 		return nil, err
 	}
-	t.URL = publicURL
+	t.URL = withToken(publicURL, opts.AuthToken)
 
 	m.mu.Lock()
 	m.tunnels[tid] = t

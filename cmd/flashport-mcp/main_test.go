@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
+
+	"github.com/bigwalkdoe/flashport-mcp/internal/mcp"
 )
 
 func TestNegotiateProtocolVersion(t *testing.T) {
@@ -78,6 +80,111 @@ func TestHandleRequestPing(t *testing.T) {
 	}
 	if len(result) != 0 {
 		t.Errorf("ping result = %v, want empty object", result)
+	}
+}
+
+func TestHandleRequestServerDiscover(t *testing.T) {
+	params, _ := json.Marshal(map[string]interface{}{
+		"_meta": map[string]interface{}{
+			"io.modelcontextprotocol/protocolVersion": "2026-07-28",
+		},
+	})
+	resp := handleRequest(context.Background(), JSONRPCRequest{
+		JSONRPC: "2.0",
+		ID:      4,
+		Method:  "server/discover",
+		Params:  params,
+	}, nil)
+	if resp == nil {
+		t.Fatal("server/discover returned no response")
+	}
+	if resp.Error != nil {
+		t.Fatalf("server/discover error: %+v", resp.Error)
+	}
+	result, ok := resp.Result.(map[string]interface{})
+	if !ok {
+		t.Fatalf("result has type %T", resp.Result)
+	}
+	if result["resultType"] != "complete" {
+		t.Errorf("resultType = %v, want complete", result["resultType"])
+	}
+	sv, ok := result["supportedVersions"].([]string)
+	if !ok || len(sv) == 0 {
+		t.Fatalf("supportedVersions invalid: %v", result["supportedVersions"])
+	}
+	found := false
+	for _, s := range sv {
+		if s == "2026-07-28" {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("supportedVersions missing 2026-07-28: %v", sv)
+	}
+	if _, ok := result["capabilities"]; !ok {
+		t.Error("discover capabilities missing")
+	}
+	meta, ok := result["_meta"].(map[string]interface{})
+	if !ok {
+		t.Fatalf("_meta missing from discover result: %v", result)
+	}
+	si, ok := meta["io.modelcontextprotocol/serverInfo"].(map[string]interface{})
+	if !ok {
+		t.Fatalf("serverInfo missing from _meta: %v", meta)
+	}
+	if si["name"] != "flashport-mcp" {
+		t.Errorf("serverInfo.name = %v", si["name"])
+	}
+}
+
+func TestHandleRequestToolsListStatelessVersion(t *testing.T) {
+	params, _ := json.Marshal(map[string]interface{}{
+		"_meta": map[string]interface{}{
+			"io.modelcontextprotocol/protocolVersion": "2026-07-28",
+		},
+	})
+	resp := handleRequest(context.Background(), JSONRPCRequest{
+		JSONRPC: "2.0",
+		ID:      5,
+		Method:  "tools/list",
+		Params:  params,
+	}, nil)
+	if resp == nil {
+		t.Fatal("tools/list returned no response")
+	}
+	if resp.Error != nil {
+		t.Fatalf("tools/list error: %+v", resp.Error)
+	}
+	result, ok := resp.Result.(map[string]interface{})
+	if !ok {
+		t.Fatalf("result has type %T", resp.Result)
+	}
+	tools, ok := result["tools"].([]mcp.Tool)
+	if !ok || len(tools) == 0 {
+		t.Fatalf("tools invalid: %v", result["tools"])
+	}
+}
+
+func TestHandleRequestToolsListUnsupportedVersion(t *testing.T) {
+	params, _ := json.Marshal(map[string]interface{}{
+		"_meta": map[string]interface{}{
+			"io.modelcontextprotocol/protocolVersion": "1999-01-01",
+		},
+	})
+	resp := handleRequest(context.Background(), JSONRPCRequest{
+		JSONRPC: "2.0",
+		ID:      6,
+		Method:  "tools/list",
+		Params:  params,
+	}, nil)
+	if resp == nil {
+		t.Fatal("tools/list returned no response")
+	}
+	if resp.Error == nil {
+		t.Fatal("expected error for unsupported protocol version")
+	}
+	if resp.Error.Code != -32022 {
+		t.Errorf("error code = %d, want -32022", resp.Error.Code)
 	}
 }
 

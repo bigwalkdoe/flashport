@@ -3,6 +3,7 @@ package proxy
 import (
 	"bytes"
 	"crypto/rand"
+	"crypto/subtle"
 	"encoding/hex"
 	"io"
 	"net/http"
@@ -116,6 +117,10 @@ type Inspector struct {
 	TargetBase string // e.g. http://127.0.0.1:3000
 	Ring       *RingBuffer
 	OnRequest  func()
+	// AuthToken optionally requires a `?token=` query parameter on the
+	// incoming request. Empty disables token auth (tunnel was opened without
+	// a shared secret).
+	AuthToken string
 }
 
 func NewInspector(targetPort int) *Inspector {
@@ -166,6 +171,13 @@ func (ins *Inspector) Replay(cap *CapturedRequest, overrideBody string) (status 
 }
 
 func (ins *Inspector) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if ins.AuthToken != "" {
+		token := r.URL.Query().Get("token")
+		if subtle.ConstantTimeCompare([]byte(token), []byte(ins.AuthToken)) != 1 {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+	}
 	start := time.Now()
 	capReq := &CapturedRequest{
 		RequestID:  genID(),

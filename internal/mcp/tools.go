@@ -38,6 +38,10 @@ func ListTools() []Tool {
 						"minimum":     1,
 						"description": "Auto-close after N requests (optional).",
 					},
+					"auth_token": map[string]interface{}{
+						"type":        "string",
+						"description": "Optional shared secret required in the tunnel URL query string (?token=...). Recommended when exposing publicly.",
+					},
 				},
 				"required": []string{"port"},
 			},

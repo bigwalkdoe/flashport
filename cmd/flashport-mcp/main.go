@@ -90,13 +90,65 @@ func main() {
 	}
 }
 
-// supportedProtocolVersions are the initialize-based MCP revisions this
-// server speaks. MCP 2026-07-28 removed the initialize handshake and uses
-// per-request _meta plus server/discover instead; that revision is not
-// claimed here.
-var supportedProtocolVersions = []string{"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
+// supportedProtocolVersions are the protocol revisions this server speaks.
+// The initialize-based revisions (2024-11-05 through 2025-11-25) use the classic
+// initialize handshake, while MCP 2026-07-28 moved to stateless per-request
+// `_meta` plus a mandatory `server/discover` method. This server supports both.
+var supportedProtocolVersions = []string{
+	"2026-07-28",
+	"2025-11-25",
+	"2025-06-18",
+	"2025-03-26",
+	"2024-11-05",
+}
 
-const latestProtocolVersion = "2025-11-25"
+const (
+	statelessProtocolVersion = "2026-07-28"
+	latestProtocolVersion    = "2026-07-28"
+)
+
+func versionSupported(v string) bool {
+	for _, s := range supportedProtocolVersions {
+		if s == v {
+			return true
+		}
+	}
+	return false
+}
+
+func supportedVersions() []string {
+	out := make([]string, len(supportedProtocolVersions))
+	copy(out, supportedProtocolVersions)
+	return out
+}
+
+func requestProtocolVersion(req JSONRPCRequest) string {
+	var params struct {
+		Meta map[string]interface{} `json:"_meta"`
+	}
+	if len(req.Params) > 0 {
+		_ = json.Unmarshal(req.Params, &params)
+	}
+	if pv, ok := params.Meta["io.modelcontextprotocol/protocolVersion"].(string); ok && pv != "" {
+		return pv
+	}
+	return ""
+}
+
+func unsupportedProtocolVersion(req JSONRPCRequest, requested string) *JSONRPCResponse {
+	return &JSONRPCResponse{
+		JSONRPC: "2.0",
+		ID:      req.ID,
+		Error: &RPCError{
+			Code:    -32022,
+			Message: "Unsupported protocol version",
+			Data: map[string]interface{}{
+				"supported": supportedVersions(),
+				"requested": requested,
+			},
+		},
+	}
+}
 
 func negotiateProtocolVersion(requested string) string {
 	for _, v := range supportedProtocolVersions {
@@ -141,8 +193,40 @@ func handleRequest(ctx context.Context, req JSONRPCRequest, handlers *mcp.Handle
 			ID:      req.ID,
 			Result:  map[string]interface{}{},
 		}
+	case "server/discover":
+		debugLogf("server/discover")
+		requested := latestProtocolVersion
+		if pv := requestProtocolVersion(req); pv != "" {
+			requested = pv
+		}
+		if !versionSupported(requested) {
+			return unsupportedProtocolVersion(req, requested)
+		}
+		return &JSONRPCResponse{
+			JSONRPC: "2.0",
+			ID:      req.ID,
+			Result: map[string]interface{}{
+				"resultType":        "complete",
+				"supportedVersions": supportedVersions(),
+				"capabilities": map[string]interface{}{
+					"tools": map[string]interface{}{},
+				},
+				"_meta": map[string]interface{}{
+					"io.modelcontextprotocol/serverInfo": map[string]interface{}{
+						"name":    "flashport-mcp",
+						"version": version,
+					},
+				},
+				"instructions": "FlashPort MCP exposes ephemeral localhost tunnels with live HTTP inspection and replay over MCP tools.",
+				"ttlMs":        3600000,
+				"cacheScope":   "public",
+			},
+		}
 	case "tools/list":
 		debugLogf("tools/list")
+		if pv := requestProtocolVersion(req); pv != "" && !versionSupported(pv) {
+			return unsupportedProtocolVersion(req, pv)
+		}
 		return &JSONRPCResponse{
 			JSONRPC: "2.0",
 			ID:      req.ID,
@@ -151,6 +235,9 @@ func handleRequest(ctx context.Context, req JSONRPCRequest, handlers *mcp.Handle
 			},
 		}
 	case "tools/call":
+		if pv := requestProtocolVersion(req); pv != "" && !versionSupported(pv) {
+			return unsupportedProtocolVersion(req, pv)
+		}
 		var params struct {
 			Name      string                 `json:"name"`
 			Arguments map[string]interface{} `json:"arguments"`

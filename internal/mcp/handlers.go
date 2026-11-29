@@ -64,11 +64,19 @@ func (h *Handlers) exposeLocalPort(ctx context.Context, args map[string]interfac
 			return "", fmt.Errorf("max_requests must be >= 1 when provided")
 		}
 	}
+	authToken := ""
+	if s, ok := args["auth_token"].(string); ok {
+		authToken = s
+	}
+	if authToken != "" && len(authToken) > 512 {
+		return "", fmt.Errorf("auth_token must be at most 512 characters")
+	}
 	t, err := h.Mgr.StartTunnel(ctx, tunnel.StartOptions{
 		Port:        port,
 		Mode:        tunnel.Mode(modeStr),
 		TTLMins:     ttl,
 		MaxRequests: maxReq,
+		AuthToken:   authToken,
 	})
 	if err != nil {
 		return "", err
