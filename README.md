@@ -11,12 +11,14 @@ Ephemeral, AI-agent-friendly localhost tunneling for MCP clients. Expose a local
 
 ### Installation
 ```bash
-# Run via npx (downloads/runs the appropriate binary)
+# Run via npx (wrapper looks for a local/bundled binary or one on PATH)
 npx -y flashport-mcp
 
-# Or install with Go
+# Or install with Go (recommended)
 go install github.com/bigwalkdoe/flashport-mcp/cmd/flashport-mcp@latest
 ```
+
+If the `flashport-mcp` binary is not found, set `FLASHPORT_MCP_BIN` to its full path or install via `go install`. Prebuilt binaries are published on [GitHub Releases](https://github.com/bigwalkdoe/flashport-mcp/releases) (when available).
 
 ### Usage
 Add to your MCP client config (example: Cursor `.cursor/mcp.json` or Claude Desktop config):
