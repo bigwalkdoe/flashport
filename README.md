@@ -4,7 +4,7 @@
 
 **Ephemeral localhost tunneling + live HTTP inspection for AI coding agents**
 
-[![Go](https://img.shields.io/badge/Go-1.23%2B-00ADD8.svg)](https://go.dev)
+[![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8.svg)](https://go.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/bigwalkdoe/flashport-mcp/ci.yml?branch=main&label=CI)](https://github.com/bigwalkdoe/flashport-mcp/actions/workflows/ci.yml)
 [![MCP Compatible](https://img.shields.io/badge/MCP-compatible-8A2BE2.svg)](https://modelcontextprotocol.io)
@@ -33,7 +33,7 @@ When testing webhooks or sharing a WIP preview, you shouldn’t have to leave yo
 
 ### Prerequisites
 
-- **Go 1.23+** (to build/install from source)
+- **Go 1.27+** (to build/install from source)
 - **`cloudflared`** on `PATH` for `mode: "public"` (Cloudflare quick tunnels)
 - A Tailscale auth key (`TS_AUTHKEY` or `FLASHPORT_TS_KEY`) for `mode: "p2p"`
 
