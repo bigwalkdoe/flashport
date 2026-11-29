@@ -89,7 +89,7 @@ func startPublicTunnel(ctx context.Context, port int, ins *proxy.Inspector) (str
 			_ = srv.Shutdown(context.Background())
 		}()
 		return u, nil
-	case <-time.After(25 * time.Second):
+	case <-time.After(30 * time.Second):
 		_ = cmd.Process.Kill()
 		_ = srv.Shutdown(context.Background())
 		msg := "timeout waiting for cloudflared URL (is cloudflared installed and working?)"

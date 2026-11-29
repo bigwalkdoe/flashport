@@ -119,6 +119,7 @@ type Inspector struct {
 }
 
 func NewInspector(targetPort int) *Inspector {
+	// Security: always forward only to loopback (127.0.0.1). Never expose arbitrary hosts.
 	return &Inspector{
 		TargetBase: "http://127.0.0.1:" + itoa(targetPort),
 		Ring:       NewRingBuffer(MaxRingEntries),

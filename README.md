@@ -18,7 +18,14 @@ npx -y flashport-mcp
 go install github.com/bigwalkdoe/flashport-mcp/cmd/flashport-mcp@latest
 ```
 
-If the `flashport-mcp` binary is not found, set `FLASHPORT_MCP_BIN` to its full path or install via `go install`. Prebuilt binaries are published on [GitHub Releases](https://github.com/bigwalkdoe/flashport-mcp/releases) (when available).
+Prebuilt binaries are published on [GitHub Releases](https://github.com/bigwalkdoe/flashport-mcp/releases) (when available). If the `flashport-mcp` binary is not found, set `FLASHPORT_MCP_BIN` to its full path or install via `go install`.
+
+**Homebrew (tap, optional):** if you publish a tap (e.g. `bigwalkdoe/homebrew-tap`) with a formula cask for `flashport-mcp`, users can run:
+```bash
+brew tap bigwalkdoe/tap
+brew install flashport-mcp
+```
+(This repo’s `.goreleaser.yaml` can be extended with a Homebrew tap config when a tap repo is ready.)
 
 ### Usage
 Add to your MCP client config (example: Cursor `.cursor/mcp.json` or Claude Desktop config):
