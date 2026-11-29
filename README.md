@@ -35,7 +35,7 @@ When testing webhooks or sharing a WIP preview, you shouldn’t have to leave yo
 
 - **Go 1.27+** (to build/install from source)
 - **`cloudflared`** on `PATH` for `mode: "public"` (Cloudflare quick tunnels)
-- A Tailscale auth key (`TS_AUTHKEY` or `FLASHPORT_TS_KEY`) for `mode: "p2p"`
+- A Tailscale auth key (`TS_AUTHKEY` or `FLASHPORT_TS_KEY`) for `mode: "p2p"`. The tunnel returns an `http://` URL on the tailnet (MagicDNS name, or the node's tailnet IP as a fallback); traffic stays inside WireGuard and is never exposed publicly.
 
 ### Install
 
@@ -117,7 +117,7 @@ Set `FLASHPORT_MCP_DEBUG=1` to emit debug logs to **stderr** (stdout is reserved
 ## Production / security notes
 
 - **`mode: "public"`** uses `cloudflared` quick tunnels: traffic is routed through Cloudflare’s tunnel infrastructure to reach your local app. Use only for traffic you’re comfortable exposing this way; avoid highly sensitive data unless you understand the risks.
-- **`mode: "p2p"`** uses Tailscale (`tsnet`) with an ephemeral node. Requires `TS_AUTHKEY` or `FLASHPORT_TS_KEY`. Prefer this for private sharing.
+- **`mode: "p2p"`** uses Tailscale (`tsnet`) with an ephemeral node. Requires `TS_AUTHKEY` or `FLASHPORT_TS_KEY`. The returned URL is `http://<node>.<tailnet>.ts.net` (or the node's tailnet IP when MagicDNS is unavailable); traffic is encrypted by WireGuard and never exposed publicly. Prefer this for private sharing.
 - **Inspection & privacy**: Captured requests/responses are held **in memory** (bounded ring buffer). Bodies are capped/truncated when large. Sensitive headers (e.g. `Authorization`, `Cookie`, `Set-Cookie`, API-key headers) are **redacted** in inspection output. **Replay** reuses original captured headers/body for the replay call—use carefully.
 - **Forwarding scope**: Tunnels forward only to **`127.0.0.1`** on the specified port.
 - **Limits & expiry**: `ttl_minutes` clamped to **1–60** (default 15). Optional `max_requests` stops the tunnel after that many inspected requests. Use short TTLs and `max_requests` for public exposure.
