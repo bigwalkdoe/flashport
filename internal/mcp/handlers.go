@@ -5,16 +5,19 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/bigwalkdoe/flashport-mcp/internal/config"
 	"github.com/bigwalkdoe/flashport-mcp/internal/proxy"
 	"github.com/bigwalkdoe/flashport-mcp/internal/tunnel"
 )
 
 type Handlers struct {
-	Mgr *tunnel.Manager
+	Mgr    *tunnel.Manager
+	Store  *config.Store
 }
 
 func NewHandlers(mgr *tunnel.Manager) *Handlers {
-	return &Handlers{Mgr: mgr}
+	st, _ := config.NewStore()
+	return &Handlers{Mgr: mgr, Store: st}
 }
 
 func (h *Handlers) CallTool(ctx context.Context, name string, args map[string]interface{}) (string, error) {
@@ -29,6 +32,16 @@ func (h *Handlers) CallTool(ctx context.Context, name string, args map[string]in
 		return h.listTunnels()
 	case "kill_tunnel":
 		return h.killTunnel(args)
+	case "save_tunnel_profile":
+		return h.saveTunnelProfile(args)
+	case "list_tunnel_profiles":
+		return h.listTunnelProfiles()
+	case "get_tunnel_profile":
+		return h.getTunnelProfile(args)
+	case "delete_tunnel_profile":
+		return h.deleteTunnelProfile(args)
+	case "expose_from_profile":
+		return h.exposeFromProfile(ctx, args)
 	default:
 		return "", fmt.Errorf("unknown tool: %s", name)
 	}
@@ -179,6 +192,133 @@ func (h *Handlers) killTunnel(args map[string]interface{}) (string, error) {
 	}
 	out := map[string]string{"killed": tid}
 	b, err := json.Marshal(out)
+	if err != nil {
+		return "", fmt.Errorf("encode response: %w", err)
+	}
+	return string(b), nil
+}
+
+func (h *Handlers) saveTunnelProfile(args map[string]interface{}) (string, error) {
+	name, _ := args["name"].(string)
+	if name == "" {
+		return "", fmt.Errorf("name required")
+	}
+	portF, ok := args["port"].(float64)
+	if !ok {
+		return "", fmt.Errorf("port required")
+	}
+	modeStr, _ := args["mode"].(string)
+	if modeStr == "" {
+		modeStr = "public"
+	}
+	ttl := 15
+	if v, ok := args["ttl_minutes"].(float64); ok {
+		ttl = int(v)
+	}
+	maxReq := 0
+	if v, ok := args["max_requests"].(float64); ok {
+		maxReq = int(v)
+	}
+	authToken, _ := args["auth_token"].(string)
+	p := config.Profile{
+		Name:        name,
+		Port:        int(portF),
+		Mode:        modeStr,
+		TTLMins:     ttl,
+		MaxRequests: maxReq,
+		AuthToken:   authToken,
+	}
+	if err := h.Store.Save(p); err != nil {
+		return "", err
+	}
+	b, _ := json.Marshal(p)
+	return string(b), nil
+}
+
+func (h *Handlers) listTunnelProfiles() (string, error) {
+	list, err := h.Store.List()
+	if err != nil {
+		return "", err
+	}
+	b, err := json.MarshalIndent(list, "", "  ")
+	if err != nil {
+		return "", err
+	}
+	return string(b), nil
+}
+
+func (h *Handlers) getTunnelProfile(args map[string]interface{}) (string, error) {
+	name, _ := args["name"].(string)
+	if name == "" {
+		return "", fmt.Errorf("name required")
+	}
+	p, ok, err := h.Store.Get(name)
+	if err != nil {
+		return "", err
+	}
+	if !ok {
+		return "", fmt.Errorf("profile not found: %s", name)
+	}
+	b, _ := json.MarshalIndent(p, "", "  ")
+	return string(b), nil
+}
+
+func (h *Handlers) deleteTunnelProfile(args map[string]interface{}) (string, error) {
+	name, _ := args["name"].(string)
+	if name == "" {
+		return "", fmt.Errorf("name required")
+	}
+	if err := h.Store.Delete(name); err != nil {
+		return "", err
+	}
+	out := map[string]string{"deleted": name}
+	b, _ := json.Marshal(out)
+	return string(b), nil
+}
+
+func (h *Handlers) exposeFromProfile(ctx context.Context, args map[string]interface{}) (string, error) {
+	name, _ := args["name"].(string)
+	if name == "" {
+		return "", fmt.Errorf("name required")
+	}
+	p, ok, err := h.Store.Get(name)
+	if err != nil {
+		return "", err
+	}
+	if !ok {
+		return "", fmt.Errorf("profile not found: %s", name)
+	}
+	ttl := p.TTLMins
+	if v, ok := args["ttl_minutes"].(float64); ok {
+		ttl = int(v)
+	}
+	maxReq := p.MaxRequests
+	if v, ok := args["max_requests"].(float64); ok {
+		maxReq = int(v)
+	}
+	authToken := p.AuthToken
+	if s, ok := args["auth_token"].(string); ok {
+		authToken = s
+	}
+	t, err := h.Mgr.StartTunnel(ctx, tunnel.StartOptions{
+		Port:        p.Port,
+		Mode:        tunnel.Mode(p.Mode),
+		TTLMins:     ttl,
+		MaxRequests: maxReq,
+		AuthToken:   authToken,
+	})
+	if err != nil {
+		return "", err
+	}
+	out := map[string]interface{}{
+		"tunnel_id":    t.ID,
+		"url":          t.URL,
+		"mode":         t.Mode,
+		"expires_at":   t.ExpiresAt.Format("2006-01-02T15:04:05Z07:00"),
+		"max_requests": t.MaxRequests,
+		"profile":      name,
+	}
+	b, err := json.MarshalIndent(out, "", "  ")
 	if err != nil {
 		return "", fmt.Errorf("encode response: %w", err)
 	}

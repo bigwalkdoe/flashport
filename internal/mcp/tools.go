@@ -98,5 +98,65 @@ func ListTools() []Tool {
 				"required": []string{"tunnel_id"},
 			},
 		},
+		{
+			Name:        "save_tunnel_profile",
+			Description: "Save a named reusable tunnel profile.",
+			InputSchema: map[string]interface{}{
+				"type": "object",
+				"properties": map[string]interface{}{
+					"name":         map[string]interface{}{"type": "string"},
+					"port":         map[string]interface{}{"type": "integer", "minimum": 1, "maximum": 65535},
+					"mode":         map[string]interface{}{"type": "string", "enum": []string{"public", "p2p"}},
+					"ttl_minutes":  map[string]interface{}{"type": "integer", "minimum": 1, "maximum": 60},
+					"max_requests": map[string]interface{}{"type": "integer", "minimum": 1},
+					"auth_token":   map[string]interface{}{"type": "string"},
+				},
+				"required": []string{"name", "port"},
+			},
+		},
+		{
+			Name:        "list_tunnel_profiles",
+			Description: "List saved tunnel profiles.",
+			InputSchema: map[string]interface{}{
+				"type":       "object",
+				"properties": map[string]interface{}{},
+			},
+		},
+		{
+			Name:        "get_tunnel_profile",
+			Description: "Get a saved tunnel profile by name.",
+			InputSchema: map[string]interface{}{
+				"type": "object",
+				"properties": map[string]interface{}{
+					"name": map[string]interface{}{"type": "string"},
+				},
+				"required": []string{"name"},
+			},
+		},
+		{
+			Name:        "delete_tunnel_profile",
+			Description: "Delete a saved tunnel profile by name.",
+			InputSchema: map[string]interface{}{
+				"type": "object",
+				"properties": map[string]interface{}{
+					"name": map[string]interface{}{"type": "string"},
+				},
+				"required": []string{"name"},
+			},
+		},
+		{
+			Name:        "expose_from_profile",
+			Description: "Open a tunnel from a saved profile (optional overrides).",
+			InputSchema: map[string]interface{}{
+				"type": "object",
+				"properties": map[string]interface{}{
+					"name":         map[string]interface{}{"type": "string"},
+					"ttl_minutes":  map[string]interface{}{"type": "integer", "minimum": 1, "maximum": 60},
+					"max_requests": map[string]interface{}{"type": "integer", "minimum": 1},
+					"auth_token":   map[string]interface{}{"type": "string"},
+				},
+				"required": []string{"name"},
+			},
+		},
 	}
 }
