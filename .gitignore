@@ -19,3 +19,10 @@ Thumbs.db
 
 # Go
 # (keep go.sum committed)
+
+# Generated / internal docs
+docs/codebase-notes.md
+docs/superpowers/
+
+# Secret scanning baseline (local only)
+.secrets.baseline
