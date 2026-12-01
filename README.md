@@ -1,15 +1,42 @@
-# FlashPort MCP
+<div align="center">
 
-Ephemeral localhost tunneling + live HTTP inspection for AI coding agents. Expose a local dev server to the internet or a private tailnet, inspect and replay HTTP traffic, then auto-expire the tunnel — all from your IDE via MCP.
+# `flashport-mcp`
 
-## Getting Started
+**Ephemeral localhost tunneling + live HTTP inspection for AI coding agents**
+
+[![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8.svg)](https://go.dev)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bigwalkdoe/flashport-mcp/ci.yml?branch=main&label=CI)](https://github.com/bigwalkdoe/flashport-mcp/actions/workflows/ci.yml)
+[![MCP Compatible](https://img.shields.io/badge/MCP-compatible-8A2BE2.svg)](https://modelcontextprotocol.io)
+
+Expose a local dev server to the internet or a private tailnet, inspect and replay HTTP traffic, then auto-expire the tunnel — all from your IDE via MCP.
+
+[Quickstart](#quickstart) • [MCP Setup](#mcp-server-setup) • [Tools](#tools) • [Production Notes](#production--security-notes)
+
+</div>
+
+---
+
+## Why FlashPort MCP?
+
+When testing webhooks or sharing a WIP preview, you shouldn't have to leave your editor to juggle `ngrok` tabs or paste payloads by hand. **FlashPort MCP** keeps the loop inside your AI coding agent:
+
+- **Ephemeral by default**: tunnels auto-expire (TTL) and can be capped by request count.
+- **Hybrid connectivity**: quick public tunnels (`cloudflared`) or private peer-to-peer via Tailscale (`tsnet`).
+- **Live inspection**: capture requests/responses with sensitive headers redacted; bodies are size-limited and buffered in memory.
+- **Replay**: resend a captured request (optionally overriding the body) to debug webhook handlers fast.
+- **Agent-native**: runs as a stdio MCP server (`flashport-mcp`) with five focused tools.
+
+---
+
+## Quickstart
 
 ### Prerequisites
-- Go 1.27+ (to build/install from source)
-- `cloudflared` on `PATH` for `mode: "public"` (Cloudflare quick tunnels)
+- **Go 1.27+** (to build/install from source)
+- **`cloudflared`** on `PATH` for `mode: "public"` (Cloudflare quick tunnels)
 - A Tailscale auth key (`TS_AUTHKEY` or `FLASHPORT_TS_KEY`) for `mode: "p2p"`
 
-### Installation
+### Install
 
 **npx (recommended — published to npm as `flashport-mcp`):**
 ```bash
@@ -25,16 +52,20 @@ go install github.com/bigwalkdoe/flashport-mcp/cmd/flashport-mcp@latest
 
 **Prebuilt binaries:** download the archive for your OS/arch from [GitHub Releases](https://github.com/bigwalkdoe/flashport-mcp/releases), extract it, and put `flashport-mcp` on your `PATH`.
 
-**Build from source:**
+### Build from source
 ```bash
 git clone https://github.com/bigwalkdoe/flashport-mcp.git
 cd flashport-mcp
 go build ./cmd/flashport-mcp
 ```
 
-### Usage
+---
 
-FlashPort MCP runs as a stdio MCP server. Configure your client (e.g. Cursor / Claude Desktop):
+## MCP Server Setup
+
+FlashPort MCP communicates over **stdio** (JSON-RPC). It speaks the MCP protocol revisions **2024-11-05 through 2026-07-28**: classic `initialize`-based negotiation for older revisions, and the stateless per-request `_meta` + `server/discover` flow for 2026-07-28.
+
+### Example: Cursor (`.cursor/mcp.json`) or Claude Desktop
 
 ```json
 {
@@ -42,23 +73,41 @@ FlashPort MCP runs as a stdio MCP server. Configure your client (e.g. Cursor / C
     "flashport": {
       "command": "npx",
       "args": ["-y", "flashport-mcp"],
-      "env": { "TS_AUTHKEY": "YOUR_TAILSCALE_AUTH_KEY" }
+      "env": {
+        "TS_AUTHKEY": "YOUR_TAILSCALE_AUTH_KEY"
+      }
     }
   }
 }
 ```
 
-Available tools: `expose_local_port`, `inspect_traffic`, `replay_request`, `list_tunnels`, `kill_tunnel`.
+To use a locally built binary instead, point `command` at its absolute path (and omit `npx`), or set `FLASHPORT_MCP_BIN` for the npm wrapper.
 
-Example:
-```json
-{
-  "name": "expose_local_port",
-  "arguments": { "port": 3000, "mode": "public", "ttl_minutes": 15, "auth_token": "optional-shared-secret" }
-}
-```
+### Tools
 
-Set `FLASHPORT_MCP_DEBUG=1` for debug logs on stderr.
+| Tool | Purpose | Key arguments |
+| :--- | :--- | :--- |
+| `expose_local_port` | Open a tunnel to `127.0.0.1:<port>` | `port` (required); optional `mode` (`public` \| `p2p`, default `public`), `ttl_minutes` (1–60, default `15`), `max_requests` (≥1 when set), `auth_token` (optional shared secret required via `?token=`) |
+| `inspect_traffic` | List captured HTTP requests for a tunnel | `tunnel_id` (required); optional `limit`, `status_filter` (`all` \| `errors_only`) |
+| `replay_request` | Replay a captured request | `tunnel_id`, `request_id` (required); optional `override_body` |
+| `list_tunnels` | List active tunnels | — |
+| `kill_tunnel` | Stop a tunnel | `tunnel_id` or `"all"` |
+
+---
+
+## Production / security notes
+
+- **`mode: "public"`** uses `cloudflared` quick tunnels: traffic is routed through Cloudflare's tunnel infrastructure to reach your local app. Use only for traffic you're comfortable exposing this way; avoid highly sensitive data unless you understand the risks.
+- **`mode: "p2p"`** uses Tailscale (`tsnet`) with an ephemeral node. Requires `TS_AUTHKEY` or `FLASHPORT_TS_KEY`. The returned URL is `http://<node>.<tailnet>.ts.net` (or the node's tailnet IP when MagicDNS is unavailable); traffic is encrypted by WireGuard and never exposed publicly. Prefer this for private sharing.
+- **Inspection & privacy**: Captured requests/responses are held **in memory** (bounded ring buffer). Bodies are capped/truncated when large. Sensitive headers (e.g. `Authorization`, `Cookie`, `Set-Cookie`, API-key headers) are **redacted** in inspection output. **Replay** reuses original captured headers/body for the replay call—use carefully.
+- **Forwarding scope**: Tunnels forward only to **`127.0.0.1`** on the specified port.
+- **Limits & expiry**: `ttl_minutes` clamped to **1–60** (default 15). Optional `max_requests` stops the tunnel after that many inspected requests. Use short TTLs and `max_requests` for public exposure.
+- **Tunnel access control**: optional `auth_token` can be set on `expose_local_port`; the returned tunnel URL gets `?token=<value>` appended and the inspector rejects (401) requests without it. Strongly recommended for `mode: "public"`.
+- **External dependencies**: `public` requires `cloudflared` on `PATH`. `p2p` requires a valid Tailscale auth key in the environment.
+- **Debug logging**: Set `FLASHPORT_MCP_DEBUG=1` to emit debug logs to **stderr** (stdout reserved for MCP JSON-RPC).
+- **Public URLs**: anyone with the URL can reach your local service until the tunnel expires or is killed; if no `auth_token` was set, it stays open. Prefer setting `auth_token` (or app-level auth) and short TTLs.
+
+---
 
 ## Development
 
@@ -74,14 +123,21 @@ go build ./cmd/flashport-mcp
 ```
 
 ### Releasing
-Releases are automated via GitHub Actions (`.github/workflows/release.yml`) on `v*` tags:
+Releases are automated via GitHub Actions (`.github/workflows/release.yml`) when you push a version tag like `v0.1.0`:
 ```bash
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
+GoReleaser builds cross-platform binaries and publishes a GitHub Release (see `.goreleaser.yaml`). For a local dry run (no publish):
+```bash
+goreleaser release --snapshot --clean
+```
+
 ### Contributing
-See CONTRIBUTING.md. Issues and pull requests are welcome. Please keep changes consistent with the existing Go layout under `cmd/` and `internal/`.
+Issues and pull requests are welcome. Please keep changes consistent with the existing Go layout under `cmd/` and `internal/`. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
 
 ## License
-MIT (see LICENSE)
+MIT (see [LICENSE](LICENSE))
