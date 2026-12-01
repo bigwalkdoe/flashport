@@ -178,6 +178,11 @@ func (ins *Inspector) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// WebSocket upgrade: proxy bidirectionally without buffering.
+	if isWebSocket(r) {
+		ins.proxyWebSocket(w, r)
+		return
+	}
 	start := time.Now()
 	capReq := &CapturedRequest{
 		RequestID:  genID(),
@@ -258,6 +263,85 @@ func (ins *Inspector) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if ins.OnRequest != nil {
 		ins.OnRequest()
 	}
+}
+
+func isWebSocket(r *http.Request) bool {
+	return r.Header.Get("Upgrade") != "" &&
+		containsToken(r.Header.Get("Connection"), "upgrade") &&
+		eqFold(r.Header.Get("Upgrade"), "websocket")
+}
+
+func containsToken(s, token string) bool {
+	// simple
+	return eqFold(s, token) || contains(s, token)
+}
+
+func eqFold(a, b string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := 0; i < len(a); i++ {
+		ca, cb := a[i], b[i]
+		if ca >= 'A' && ca <= 'Z' {
+			ca += 32
+		}
+		if cb >= 'A' && cb <= 'Z' {
+			cb += 32
+		}
+		if ca != cb {
+			return false
+		}
+	}
+	return true
+}
+
+func contains(s, sub string) bool {
+	// case-insensitive contains of sub in s
+	ls := len(s)
+	lsub := len(sub)
+	if lsub == 0 {
+		return true
+	}
+	if lsub > ls {
+		return false
+	}
+	for i := 0; i <= ls-lsub; i++ {
+		match := true
+		for j := 0; j < lsub; j++ {
+			a := s[i+j]
+			b := sub[j]
+			if a >= 'A' && a <= 'Z' {
+				a += 32
+			}
+			if b >= 'A' && b <= 'Z' {
+				b += 32
+			}
+			if a != b {
+				match = false
+				break
+			}
+		}
+		if match {
+			return true
+		}
+	}
+	return false
+}
+
+func (ins *Inspector) proxyWebSocket(w http.ResponseWriter, r *http.Request) {
+	target, err := url.Parse(ins.TargetBase)
+	if err != nil {
+		http.Error(w, "bad target", http.StatusBadGateway)
+		return
+	}
+	proxy := httputil.NewSingleHostReverseProxy(target)
+	origDirector := proxy.Director
+	proxy.Director = func(req *http.Request) {
+		origDirector(req)
+		req.Host = target.Host
+	}
+	proxy.FlushInterval = -1
+	proxy.ServeHTTP(w, r)
 }
 
 func itoa(i int) string {
