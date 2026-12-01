@@ -11,8 +11,8 @@ import (
 )
 
 type Handlers struct {
-	Mgr    *tunnel.Manager
-	Store  *config.Store
+	Mgr   *tunnel.Manager
+	Store *config.Store
 }
 
 func NewHandlers(mgr *tunnel.Manager) *Handlers {
