@@ -38,6 +38,11 @@ func NewStore() (*Store, error) {
 	return &Store{path: p}, nil
 }
 
+// NewStoreAt creates a store backed by the given file path (for tests).
+func NewStoreAt(path string) *Store {
+	return &Store{path: path}
+}
+
 func (s *Store) load() (storeFile, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
