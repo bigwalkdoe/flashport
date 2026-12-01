@@ -92,6 +92,11 @@ To use a locally built binary instead, point `command` at its absolute path (and
 | `replay_request` | Replay a captured request | `tunnel_id`, `request_id` (required); optional `override_body` |
 | `list_tunnels` | List active tunnels | — |
 | `kill_tunnel` | Stop a tunnel | `tunnel_id` or `"all"` |
+| `save_tunnel_profile` | Save a named reusable tunnel profile | `name`, `port` (required); optional `mode`, `ttl_minutes`, `max_requests`, `auth_token` |
+| `list_tunnel_profiles` | List saved tunnel profiles | — |
+| `get_tunnel_profile` | Get a saved profile by name | `name` |
+| `delete_tunnel_profile` | Delete a saved profile | `name` |
+| `expose_from_profile` | Open a tunnel from a saved profile (optional overrides) | `name` (required); optional `ttl_minutes`, `max_requests`, `auth_token` |
 
 ---
 
