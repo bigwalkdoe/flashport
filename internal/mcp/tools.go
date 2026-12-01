@@ -59,6 +59,18 @@ func ListTools() []Tool {
 						"enum":    []string{"all", "errors_only"},
 						"default": "all",
 					},
+					"path_contains": map[string]interface{}{
+						"type":        "string",
+						"description": "Filter requests whose path contains this substring.",
+					},
+					"method": map[string]interface{}{
+						"type":        "string",
+						"description": "Filter by HTTP method (e.g. POST).",
+					},
+					"search": map[string]interface{}{
+						"type":        "string",
+						"description": "Substring search across path and bodies.",
+					},
 				},
 				"required": []string{"tunnel_id"},
 			},

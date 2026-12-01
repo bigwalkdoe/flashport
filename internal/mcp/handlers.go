@@ -132,7 +132,29 @@ func (h *Handlers) inspectTraffic(args map[string]interface{}) (string, error) {
 		return "", fmt.Errorf("status_filter must be 'all' or 'errors_only'")
 	}
 	errorsOnly := statusFilter == "errors_only"
-	list := t.GetInspector().Ring.List(limit, errorsOnly)
+	pathContains, _ := args["path_contains"].(string)
+	methodFilter, _ := args["method"].(string)
+	search, _ := args["search"].(string)
+	all := t.GetInspector().Ring.List(1000, errorsOnly)
+	filtered := []*proxy.CapturedRequest{}
+	for _, e := range all {
+		if pathContains != "" && !containsStr(e.Path, pathContains) {
+			continue
+		}
+		if methodFilter != "" && e.Method != methodFilter {
+			continue
+		}
+		if search != "" {
+			if !containsStr(e.Path, search) && !containsStr(e.RequestBody, search) && !containsStr(e.ResponseBody, search) {
+				continue
+			}
+		}
+		filtered = append(filtered, e)
+		if len(filtered) >= limit {
+			break
+		}
+	}
+	list := filtered
 	b, err := json.MarshalIndent(list, "", "  ")
 	if err != nil {
 		return "", fmt.Errorf("encode response: %w", err)
@@ -170,6 +192,37 @@ func (h *Handlers) replayRequest(args map[string]interface{}) (string, error) {
 		return "", fmt.Errorf("encode response: %w", err)
 	}
 	return string(b), nil
+}
+
+func containsStr(s, sub string) bool {
+	if sub == "" {
+		return true
+	}
+	// case-insensitive contains
+	ls, lsub := len(s), len(sub)
+	if lsub > ls {
+		return false
+	}
+	for i := 0; i <= ls-lsub; i++ {
+		match := true
+		for j := 0; j < lsub; j++ {
+			a, b := s[i+j], sub[j]
+			if a >= 'A' && a <= 'Z' {
+				a += 32
+			}
+			if b >= 'A' && b <= 'Z' {
+				b += 32
+			}
+			if a != b {
+				match = false
+				break
+			}
+		}
+		if match {
+			return true
+		}
+	}
+	return false
 }
 
 func (h *Handlers) listTunnels() (string, error) {
