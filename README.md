@@ -88,7 +88,7 @@ To use a locally built binary instead, point `command` at its absolute path (and
 | Tool | Purpose | Key arguments |
 | :--- | :--- | :--- |
 | `expose_local_port` | Open a tunnel to `127.0.0.1:<port>` | `port` (required); optional `mode` (`public` \| `p2p`, default `public`), `ttl_minutes` (1–60, default `15`), `max_requests` (≥1 when set), `auth_token` (optional shared secret required via `?token=`) |
-| `inspect_traffic` | List captured HTTP requests for a tunnel | `tunnel_id` (required); optional `limit`, `status_filter` (`all` \| `errors_only`) |
+| `inspect_traffic` | List captured HTTP requests for a tunnel | `tunnel_id` (required); optional `limit`, `status_filter` (`all` \| `errors_only`), `path_contains`, `method`, `search` |
 | `replay_request` | Replay a captured request | `tunnel_id`, `request_id` (required); optional `override_body` |
 | `list_tunnels` | List active tunnels | — |
 | `kill_tunnel` | Stop a tunnel | `tunnel_id` or `"all"` |
