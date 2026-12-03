@@ -15,6 +15,8 @@ Expose a local dev server to the internet or a private tailnet, inspect and repl
 
 </div>
 
+MCP Registry: `mcp-name: io.github.bigwalkdoe/flashport-mcp`
+
 ---
 
 ## Why FlashPort MCP?
