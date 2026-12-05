@@ -130,12 +130,12 @@ func ListTools() []Tool {
 			OutputSchema: map[string]interface{}{
 				"type": "array",
 				"items": objectSchema(map[string]interface{}{
-					"tunnel_id":     stringProp("Tunnel identifier."),
-					"port":          map[string]interface{}{"type": "integer", "description": "Local port being forwarded."},
-					"mode":          stringProp("Tunnel mode: 'public' or 'p2p'."),
-					"url":           stringProp("Tunnel URL."),
-					"expires_at":    stringProp("Auto-destruct time (RFC3339)."),
-					"max_requests":  intProp("Auto-close after N requests, 0 when unlimited.", 0, 1<<30),
+					"tunnel_id":    stringProp("Tunnel identifier."),
+					"port":         map[string]interface{}{"type": "integer", "description": "Local port being forwarded."},
+					"mode":         stringProp("Tunnel mode: 'public' or 'p2p'."),
+					"url":          stringProp("Tunnel URL."),
+					"expires_at":   stringProp("Auto-destruct time (RFC3339)."),
+					"max_requests": intProp("Auto-close after N requests, 0 when unlimited.", 0, 1<<30),
 				}),
 			},
 			Annotations: readOnlyAnnotations(),
