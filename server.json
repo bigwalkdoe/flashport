@@ -10,9 +10,55 @@
   "version": "0.1.4",
   "packages": [
     {
-      "registryType": "npm",
-      "identifier": "flashport-mcp",
+      "registryType": "mcpb",
+      "identifier": "https://github.com/bigwalkdoe/flashport-mcp/releases/download/v0.1.4/flashport-mcp_0.1.4_linux_amd64.mcpb",
       "version": "0.1.4",
+      "fileSha256": "f971afd6debc322d95535fd2e9f1030ec55de608e00e613741c9c38e63528a11",
+      "transport": {
+        "type": "stdio"
+      }
+    },
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/bigwalkdoe/flashport-mcp/releases/download/v0.1.4/flashport-mcp_0.1.4_linux_arm64.mcpb",
+      "version": "0.1.4",
+      "fileSha256": "d7f7d6c0c50ac9dd37a7e22d7fb19f6381098213c2d7c04aac862c0aa095cf51",
+      "transport": {
+        "type": "stdio"
+      }
+    },
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/bigwalkdoe/flashport-mcp/releases/download/v0.1.4/flashport-mcp_0.1.4_darwin_amd64.mcpb",
+      "version": "0.1.4",
+      "fileSha256": "e30cbe9586dc72c080e049d96a0df43b17b6334aca686dad6e00defc21749aeb",
+      "transport": {
+        "type": "stdio"
+      }
+    },
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/bigwalkdoe/flashport-mcp/releases/download/v0.1.4/flashport-mcp_0.1.4_darwin_arm64.mcpb",
+      "version": "0.1.4",
+      "fileSha256": "ba079fea556fdea1d8401f9763e36c412a26641f31b38b49b7bbf79c5943bad2",
+      "transport": {
+        "type": "stdio"
+      }
+    },
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/bigwalkdoe/flashport-mcp/releases/download/v0.1.4/flashport-mcp_0.1.4_windows_amd64.mcpb",
+      "version": "0.1.4",
+      "fileSha256": "e4a87b5405c7b3e62469e7a3f6ecce6218ae6542225585cc9ffcfd77b2ba6879",
+      "transport": {
+        "type": "stdio"
+      }
+    },
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/bigwalkdoe/flashport-mcp/releases/download/v0.1.4/flashport-mcp_0.1.4_windows_arm64.mcpb",
+      "version": "0.1.4",
+      "fileSha256": "47591278cf61cd697bd373fdcfc5ec4c2fe4faa6ddab08ee9adfb6bc308ea7e6",
       "transport": {
         "type": "stdio"
       }
