@@ -13,7 +13,7 @@
       "registryType": "mcpb",
       "identifier": "https://github.com/bigwalkdoe/flashport-mcp/releases/download/v0.1.5/flashport-mcp_0.1.5_linux_amd64.mcpb",
       "version": "0.1.5",
-      "fileSha256": "f971afd6debc322d95535fd2e9f1030ec55de608e00e613741c9c38e63528a11",
+      "fileSha256": "667a6a7d284e4f7928ce15e249f074a511909f64dca5b78cb9e2302a6ec0410c",
       "transport": {
         "type": "stdio"
       }
@@ -22,7 +22,7 @@
       "registryType": "mcpb",
       "identifier": "https://github.com/bigwalkdoe/flashport-mcp/releases/download/v0.1.5/flashport-mcp_0.1.5_linux_arm64.mcpb",
       "version": "0.1.5",
-      "fileSha256": "d7f7d6c0c50ac9dd37a7e22d7fb19f6381098213c2d7c04aac862c0aa095cf51",
+      "fileSha256": "3045bfa726d8bb1408e73ead5682d274867d632e531d406bf7eafe1bac499ef2",
       "transport": {
         "type": "stdio"
       }
@@ -31,7 +31,7 @@
       "registryType": "mcpb",
       "identifier": "https://github.com/bigwalkdoe/flashport-mcp/releases/download/v0.1.5/flashport-mcp_0.1.5_darwin_amd64.mcpb",
       "version": "0.1.5",
-      "fileSha256": "e30cbe9586dc72c080e049d96a0df43b17b6334aca686dad6e00defc21749aeb",
+      "fileSha256": "b9956b85f9efd7c9490d5e43c9db804e3b19444500b0fe82f17d5c72aeb6e9c1",
       "transport": {
         "type": "stdio"
       }
@@ -40,7 +40,7 @@
       "registryType": "mcpb",
       "identifier": "https://github.com/bigwalkdoe/flashport-mcp/releases/download/v0.1.5/flashport-mcp_0.1.5_darwin_arm64.mcpb",
       "version": "0.1.5",
-      "fileSha256": "ba079fea556fdea1d8401f9763e36c412a26641f31b38b49b7bbf79c5943bad2",
+      "fileSha256": "2d0f9d995ad63205e1245fe53f253467d3b6e4d29b8d3569478c9f2c61d3761f",
       "transport": {
         "type": "stdio"
       }
@@ -49,7 +49,7 @@
       "registryType": "mcpb",
       "identifier": "https://github.com/bigwalkdoe/flashport-mcp/releases/download/v0.1.5/flashport-mcp_0.1.5_windows_amd64.mcpb",
       "version": "0.1.5",
-      "fileSha256": "e4a87b5405c7b3e62469e7a3f6ecce6218ae6542225585cc9ffcfd77b2ba6879",
+      "fileSha256": "021cd3989917fa9683a610aaf7db08afb3352fca5c904ef6f426bf902abce884",
       "transport": {
         "type": "stdio"
       }
@@ -58,7 +58,7 @@
       "registryType": "mcpb",
       "identifier": "https://github.com/bigwalkdoe/flashport-mcp/releases/download/v0.1.5/flashport-mcp_0.1.5_windows_arm64.mcpb",
       "version": "0.1.5",
-      "fileSha256": "47591278cf61cd697bd373fdcfc5ec4c2fe4faa6ddab08ee9adfb6bc308ea7e6",
+      "fileSha256": "b335ab5437c0ad673d59c72881f58856dd10e451c6d8dae9de4b8584dbb78010",
       "transport": {
         "type": "stdio"
       }
