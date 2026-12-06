@@ -1,6 +1,6 @@
 {
   "name": "flashport-mcp",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Ephemeral MCP tunneling server for AI coding agents",
   "bin": {
     "flashport-mcp": "bin/flashport-mcp.js"
