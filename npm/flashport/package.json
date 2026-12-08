@@ -1,0 +1,16 @@
+{
+  "name": "flashport",
+  "version": "0.1.6",
+  "description": "Alias for flashport-mcp: ephemeral localhost tunneling + live HTTP inspection for AI coding agents.",
+  "bin": {
+    "flashport": "bin/flashport.js"
+  },
+  "dependencies": {
+    "flashport-mcp": "^0.1.5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bigwalkdoe/flashport-mcp.git"
+  },
+  "license": "MIT"
+}
