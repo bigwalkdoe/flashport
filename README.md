@@ -1,6 +1,6 @@
 <div align="center">
 
-# `flashport-mcp`
+# FlashPort (`flashport-mcp`)
 
 **Ephemeral localhost tunneling + live HTTP inspection for AI coding agents**
 
