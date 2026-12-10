@@ -31,7 +31,7 @@ func Check() error {
 	if server == "" {
 		server = "https://licenses.example.com"
 	}
-	u := strings.TrimRight(server, "/") + "/license/validate?key=" + url.QueryEscape(key)
+	u := strings.TrimRight(server, "/") + "/license/validate?key=" + url.QueryEscape(key) + "&product=flashport"
 	client := &http.Client{Timeout: 10 * time.Second}
 	resp, err := client.Get(u)
 	if err != nil {
