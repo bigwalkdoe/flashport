@@ -10,6 +10,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/bigwalkdoe/flashport-mcp/internal/license"
 	"github.com/bigwalkdoe/flashport-mcp/internal/mcp"
 	"github.com/bigwalkdoe/flashport-mcp/internal/tunnel"
 )
@@ -45,6 +46,10 @@ type RPCError struct {
 }
 
 func main() {
+	if err := license.Check(); err != nil {
+		fmt.Fprintf(os.Stderr, "license error: %v\n", err)
+		os.Exit(1)
+	}
 	mgr := tunnel.NewManager()
 	handlers := mcp.NewHandlers(mgr)
 
