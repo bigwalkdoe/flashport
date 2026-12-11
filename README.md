@@ -9,7 +9,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/bigwalkdoe/flashport-mcp/ci.yml?branch=main&label=CI)](https://github.com/bigwalkdoe/flashport-mcp/actions/workflows/ci.yml)
 [![MCP Compatible](https://img.shields.io/badge/MCP-compatible-8A2BE2.svg)](https://modelcontextprotocol.io)
 
-Expose a local dev server to the internet or a private tailnet, inspect and replay HTTP traffic, then auto-expire the tunnel — all from your IDE via MCP.
+Expose a local dev server to the internet or a private tailnet, inspect and replay HTTP traffic, then auto-expire the tunnel, all from your IDE via MCP.
 
 [Quickstart](#quickstart) • [MCP Setup](#mcp-server-setup) • [Tools](#tools) • [Production Notes](#production--security-notes)
 
@@ -40,7 +40,7 @@ When testing webhooks or sharing a WIP preview, you shouldn't have to leave your
 
 ### Install
 
-**npx (recommended — published to npm as `flashport-mcp`):**
+**npx (recommended, published to npm as `flashport-mcp`):**
 ```bash
 npx -y flashport-mcp
 ```
@@ -89,13 +89,13 @@ To use a locally built binary instead, point `command` at its absolute path (and
 
 | Tool | Purpose | Key arguments |
 | :--- | :--- | :--- |
-| `expose_local_port` | Open a tunnel to `127.0.0.1:<port>` | `port` (required); optional `mode` (`public` \| `p2p`, default `public`), `ttl_minutes` (1–60, default `15`), `max_requests` (≥1 when set), `auth_token` (optional shared secret required via `?token=`) |
+| `expose_local_port` | Open a tunnel to `127.0.0.1:<port>` | `port` (required); optional `mode` (`public` \| `p2p`, default `public`), `ttl_minutes` (1,60, default `15`), `max_requests` (≥1 when set), `auth_token` (optional shared secret required via `?token=`) |
 | `inspect_traffic` | List captured HTTP requests for a tunnel | `tunnel_id` (required); optional `limit`, `status_filter` (`all` \| `errors_only`), `path_contains`, `method`, `search` |
 | `replay_request` | Replay a captured request | `tunnel_id`, `request_id` (required); optional `override_body` |
-| `list_tunnels` | List active tunnels | — |
+| `list_tunnels` | List active tunnels |, |
 | `kill_tunnel` | Stop a tunnel | `tunnel_id` or `"all"` |
 | `save_tunnel_profile` | Save a named reusable tunnel profile | `name`, `port` (required); optional `mode`, `ttl_minutes`, `max_requests`, `auth_token` |
-| `list_tunnel_profiles` | List saved tunnel profiles | — |
+| `list_tunnel_profiles` | List saved tunnel profiles |, |
 | `get_tunnel_profile` | Get a saved profile by name | `name` |
 | `delete_tunnel_profile` | Delete a saved profile | `name` |
 | `expose_from_profile` | Open a tunnel from a saved profile (optional overrides) | `name` (required); optional `ttl_minutes`, `max_requests`, `auth_token` |
@@ -106,9 +106,9 @@ To use a locally built binary instead, point `command` at its absolute path (and
 
 - **`mode: "public"`** uses `cloudflared` quick tunnels: traffic is routed through Cloudflare's tunnel infrastructure to reach your local app. Use only for traffic you're comfortable exposing this way; avoid highly sensitive data unless you understand the risks.
 - **`mode: "p2p"`** uses Tailscale (`tsnet`) with an ephemeral node. Requires `TS_AUTHKEY` or `FLASHPORT_TS_KEY`. The returned URL is `http://<node>.<tailnet>.ts.net` (or the node's tailnet IP when MagicDNS is unavailable); traffic is encrypted by WireGuard and never exposed publicly. Prefer this for private sharing.
-- **Inspection & privacy**: Captured requests/responses are held **in memory** (bounded ring buffer). Bodies are capped/truncated when large. Sensitive headers (e.g. `Authorization`, `Cookie`, `Set-Cookie`, API-key headers) are **redacted** in inspection output. **Replay** reuses original captured headers/body for the replay call—use carefully.
+- **Inspection & privacy**: Captured requests/responses are held **in memory** (bounded ring buffer). Bodies are capped/truncated when large. Sensitive headers (e.g. `Authorization`, `Cookie`, `Set-Cookie`, API-key headers) are **redacted** in inspection output. **Replay** reuses original captured headers/body for the replay call,use carefully.
 - **Forwarding scope**: Tunnels forward only to **`127.0.0.1`** on the specified port.
-- **Limits & expiry**: `ttl_minutes` clamped to **1–60** (default 15). Optional `max_requests` stops the tunnel after that many inspected requests. Use short TTLs and `max_requests` for public exposure.
+- **Limits & expiry**: `ttl_minutes` clamped to **1,60** (default 15). Optional `max_requests` stops the tunnel after that many inspected requests. Use short TTLs and `max_requests` for public exposure.
 - **Tunnel access control**: optional `auth_token` can be set on `expose_local_port`; the returned tunnel URL gets `?token=<value>` appended and the inspector rejects (401) requests without it. Strongly recommended for `mode: "public"`.
 - **External dependencies**: `public` requires `cloudflared` on `PATH`. `p2p` requires a valid Tailscale auth key in the environment.
 - **Debug logging**: Set `FLASHPORT_MCP_DEBUG=1` to emit debug logs to **stderr** (stdout reserved for MCP JSON-RPC).
