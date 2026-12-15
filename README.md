@@ -138,3 +138,7 @@ Issues and pull requests are welcome. Please keep changes consistent with the ex
 
 ## License
 MIT (see [LICENSE](LICENSE))
+
+## License
+
+Free to use locally. For supported/licensed use, get a license at [Arcvanti Devtools](https://devtools-licensing.fly.dev/catalog/) — or get the [Bundle](https://devtools-licensing.fly.dev/catalog/) for all tools.
