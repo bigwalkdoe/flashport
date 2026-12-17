@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/bigwalkdoe/flashport-mcp/internal/proxy"
+	"github.com/bigwalkdoe/flashport/internal/proxy"
 )
 
 type Mode string

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bigwalkdoe/flashport-mcp/internal/proxy"
+	"github.com/bigwalkdoe/flashport/internal/proxy"
 	"tailscale.com/ipn/ipnstate"
 	"tailscale.com/tsnet"
 )

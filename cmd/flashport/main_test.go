@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/bigwalkdoe/flashport-mcp/internal/mcp"
+	"github.com/bigwalkdoe/flashport/internal/mcp"
 )
 
 func TestNegotiateProtocolVersion(t *testing.T) {
@@ -49,8 +49,15 @@ func TestHandleRequestInitialize(t *testing.T) {
 	if _, ok := result["capabilities"]; !ok {
 		t.Error("capabilities missing")
 	}
-	if _, ok := result["serverInfo"]; !ok {
+	if _, ok := result["serverInfo"].(map[string]interface{}); !ok {
 		t.Error("serverInfo missing")
+	}
+	si, ok := result["serverInfo"].(map[string]interface{})
+	if !ok {
+		t.Fatalf("serverInfo has type %T", result["serverInfo"])
+	}
+	if si["name"] != "flashport" {
+		t.Errorf("serverInfo.name = %v, want flashport", si["name"])
 	}
 }
 
@@ -132,8 +139,28 @@ func TestHandleRequestServerDiscover(t *testing.T) {
 	if !ok {
 		t.Fatalf("serverInfo missing from _meta: %v", meta)
 	}
-	if si["name"] != "flashport-mcp" {
+	if si["name"] != "flashport" {
 		t.Errorf("serverInfo.name = %v", si["name"])
+	}
+	const wantInstructions = "FlashPort exposes ephemeral localhost tunnels with live HTTP inspection and replay over MCP tools."
+	if result["instructions"] != wantInstructions {
+		t.Errorf("instructions = %v, want %q", result["instructions"], wantInstructions)
+	}
+}
+
+func TestDebugEnabled(t *testing.T) {
+	t.Setenv("FLASHPORT_DEBUG", "")
+	t.Setenv("FLASHPORT_MCP_DEBUG", "")
+	if debugEnabled() {
+		t.Error("debugEnabled() = true with both env vars empty")
+	}
+	t.Setenv("FLASHPORT_MCP_DEBUG", "1")
+	if !debugEnabled() {
+		t.Error("legacy FLASHPORT_MCP_DEBUG did not enable debug")
+	}
+	t.Setenv("FLASHPORT_DEBUG", "1")
+	if !debugEnabled() {
+		t.Error("FLASHPORT_DEBUG did not enable debug")
 	}
 }
 

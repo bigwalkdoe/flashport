@@ -10,7 +10,7 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/bigwalkdoe/flashport-mcp/internal/proxy"
+	"github.com/bigwalkdoe/flashport/internal/proxy"
 )
 
 var cfURLRe = regexp.MustCompile(`https://[a-zA-Z0-9-]+\.trycloudflare\.com`)

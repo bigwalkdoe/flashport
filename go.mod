@@ -1,4 +1,4 @@
-module github.com/bigwalkdoe/flashport-mcp
+module github.com/bigwalkdoe/flashport
 
 go 1.27.4
 
