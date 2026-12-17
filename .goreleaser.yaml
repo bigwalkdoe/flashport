@@ -1,14 +1,14 @@
 version: 2
-project_name: flashport-mcp
+project_name: flashport
 
 before:
   hooks:
     - go mod tidy
 
 builds:
-  - id: flashport-mcp
-    main: ./cmd/flashport-mcp
-    binary: flashport-mcp
+  - id: flashport
+    main: ./cmd/flashport
+    binary: flashport
     env:
       - CGO_ENABLED=0
     ldflags:

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build per-platform MCP Bundle (.mcpb) files for flashport-mcp from the
+# Build per-platform MCP Bundle (.mcpb) files for flashport from the
 # GoReleaser release archives, and (optionally) rewrite server.json so its
 # packages[] point at the freshly built bundles with matching sha256s.
 #
@@ -21,9 +21,9 @@ if [ "${1:-}" = "--write-server-json" ]; then
   WRITE_SERVER_JSON="${2:?missing server.json path}"
 fi
 
-NAME="io.github.bigwalkdoe/flashport-mcp"
+NAME="io.github.bigwalkdoe/flashport"
 DESC="Ephemeral localhost tunneling and HTTP inspection MCP server for AI agents."
-REPO="https://github.com/bigwalkdoe/flashport-mcp"
+REPO="https://github.com/bigwalkdoe/flashport"
 BASE="${REPO}/releases/download/v${VERSION}"
 
 mkdir -p "$OUT_DIR"
@@ -40,9 +40,9 @@ build_one() {
     *)     tar xzf "$ARCHIVES_DIR/$file" -C "$xdir" ;;
   esac
   local src
-  src="$(find "$xdir" -maxdepth 2 -type f -name 'flashport-mcp*' | head -1)"
+  src="$(find "$xdir" -maxdepth 2 -type f \( -name 'flashport' -o -name 'flashport.exe' \) | head -1)"
   if [ -z "$src" ]; then
-    echo "no flashport-mcp binary found in $file" >&2
+    echo "no flashport binary found in $file" >&2
     return 1
   fi
   cp "$src" "$dir/server/$binname"
@@ -51,7 +51,7 @@ build_one() {
 {
   "manifest_version": "0.3",
   "name": "$NAME",
-  "display_name": "Flashport MCP",
+  "display_name": "FlashPort",
   "version": "$VERSION",
   "description": "$DESC",
   "author": { "name": "bigwalkdoe", "url": "https://github.com/bigwalkdoe" },
@@ -65,16 +65,16 @@ build_one() {
   "compatibility": { "platforms": ["$plat"] }
 }
 EOF
-  npx -y @anthropic-ai/mcpb pack "$dir" "$OUT_DIR/flashport-mcp_${VERSION}_${os}.mcpb" >/dev/null
-  echo "packed flashport-mcp_${VERSION}_${os}.mcpb"
+  npx -y @anthropic-ai/mcpb pack "$dir" "$OUT_DIR/flashport_${VERSION}_${os}.mcpb" >/dev/null
+  echo "packed flashport_${VERSION}_${os}.mcpb"
 }
 
-build_one linux_amd64   linux  flashport-mcp     "flashport-mcp_${VERSION}_linux_amd64.tar.gz"
-build_one linux_arm64   linux  flashport-mcp     "flashport-mcp_${VERSION}_linux_arm64.tar.gz"
-build_one darwin_amd64  darwin flashport-mcp     "flashport-mcp_${VERSION}_darwin_amd64.tar.gz"
-build_one darwin_arm64  darwin flashport-mcp     "flashport-mcp_${VERSION}_darwin_arm64.tar.gz"
-build_one windows_amd64 win32  flashport-mcp.exe "flashport-mcp_${VERSION}_windows_amd64.zip"
-build_one windows_arm64 win32  flashport-mcp.exe "flashport-mcp_${VERSION}_windows_arm64.zip"
+build_one linux_amd64   linux  flashport     "flashport_${VERSION}_linux_amd64.tar.gz"
+build_one linux_arm64   linux  flashport     "flashport_${VERSION}_linux_arm64.tar.gz"
+build_one darwin_amd64  darwin flashport     "flashport_${VERSION}_darwin_amd64.tar.gz"
+build_one darwin_arm64  darwin flashport     "flashport_${VERSION}_darwin_arm64.tar.gz"
+build_one windows_amd64 win32  flashport.exe "flashport_${VERSION}_windows_amd64.zip"
+build_one windows_arm64 win32  flashport.exe "flashport_${VERSION}_windows_arm64.zip"
 
 if [ -n "$WRITE_SERVER_JSON" ]; then
   OUT_DIR="$OUT_DIR" BASE="$BASE" VERSION="$VERSION" WRITE_SERVER_JSON="$WRITE_SERVER_JSON" node - <<'NODE'
@@ -84,7 +84,7 @@ const crypto = require("crypto");
 const { OUT_DIR, BASE, VERSION, WRITE_SERVER_JSON } = process.env;
 const platforms = ["linux_amd64", "linux_arm64", "darwin_amd64", "darwin_arm64", "windows_amd64", "windows_arm64"];
 const packages = platforms.map((p) => {
-  const file = `flashport-mcp_${VERSION}_${p}.mcpb`;
+  const file = `flashport_${VERSION}_${p}.mcpb`;
   const buf = fs.readFileSync(path.join(OUT_DIR, file));
   const sha = crypto.createHash("sha256").update(buf).digest("hex");
   return {
