@@ -1,15 +1,15 @@
-# FlashPort MCP (`flashport-mcp`) — Technical Specification
+# FlashPort — Technical Specification
 
-**Version:** 0.1.0  
+**Version:** 0.2.0  
 **Status:** Draft / MVP Blueprint  
-**Language:** Go 1.23+  
-**Distribution:** Single Cross-Platform Binary (`npx flashport-mcp`, `brew`, `go install`)  
+**Language:** Go 1.27+  
+**Distribution:** Single Cross-Platform Binary (npx flashport, go install, MCPB bundles)  
 
 ---
 
 ## 1. Overview & Purpose
 
-**FlashPort MCP** is a zero-configuration, ephemeral localhost tunneling server built on the **Model Context Protocol (MCP)**. It enables AI coding agents (Cursor, Claude Desktop, Claude Code, Windsurf) to temporarily expose local development ports to either the public internet (for webhook testing) or a private zero-trust mesh network (for peer-to-peer previews), inspect live HTTP traffic in real time, replay failed requests, and automatically destroy tunnels after a strict Time-To-Live (TTL).
+**FlashPort** is a zero-configuration, ephemeral localhost tunneling server built on the **Model Context Protocol (MCP)**. It enables AI coding agents (Cursor, Claude Desktop, Claude Code, Windsurf) to temporarily expose local development ports to either the public internet (for webhook testing) or a private zero-trust mesh network (for peer-to-peer previews), inspect live HTTP traffic in real time, replay failed requests, and automatically destroy tunnels after a strict Time-To-Live (TTL).
 
 ### Core Value Proposition
 - **Eliminates Context Switching:** Developers never leave their IDE to manage `ngrok` terminals or copy-paste webhook payloads.
@@ -64,12 +64,12 @@ Uses `tailscale.com/tsnet` ephemeral nodes (requires `TS_AUTHKEY` / `FLASHPORT_T
 ---
 
 ## 6. Repository & Project Structure
-Matches the layout in this repository (`cmd/`, `internal/`, `npm/`, `.goreleaser.yaml`).
+Matches the layout in this repository (`cmd/flashport/`, `internal/`, `npm/`, `.goreleaser.yaml`).
 
 ---
 
 ## 7. Distribution
-npx wrapper, GoReleaser binaries, Homebrew tap (optional), `go install`.
+The `flashport` npm package (`npx -y flashport`), GoReleaser binaries, MCPB bundles, and `go install` (Homebrew tap optional).
 
 ---
 

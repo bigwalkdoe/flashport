@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea for FlashPort MCP
+about: Suggest an idea for FlashPort
 title: ""
 labels: enhancement
 assignees: ""

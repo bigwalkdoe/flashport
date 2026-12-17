@@ -1,9 +1,9 @@
-# Contributing to FlashPort MCP
+# Contributing to FlashPort
 
 Thanks for your interest in contributing.
 
 ## Development setup
-- Go 1.23+
+- Go 1.27+
 - Clone the repo and run:
   ```bash
   go build ./...
@@ -17,4 +17,4 @@ Thanks for your interest in contributing.
 - Do not commit build artifacts or secrets.
 
 ## Reporting issues
-Please include: OS, Go version, how you ran FlashPort MCP (npx/Go install), and steps to reproduce. For tunnel issues, note whether you used `public` (and if `cloudflared` is installed) or `p2p` (env vars set, without sharing secret values).
+Please include: OS, Go version, how you ran FlashPort (npx / Go install), and steps to reproduce. For tunnel issues, note whether you used `public` (and if `cloudflared` is installed) or `p2p` (env vars set, without sharing secret values).
