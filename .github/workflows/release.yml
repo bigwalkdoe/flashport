@@ -27,6 +27,32 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  npm:
+    runs-on: ubuntu-latest
+    needs: goreleaser
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+          registry-url: "https://registry.npmjs.org"
+      - name: Set version from tag
+        working-directory: npm
+        run: npm pkg set version="${GITHUB_REF_NAME#v}"
+      - name: Publish to npm
+        working-directory: npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public
+      - name: Deprecate legacy flashport-mcp package
+        continue-on-error: true
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          npm deprecate flashport-mcp "Renamed to flashport. Use: npx -y flashport"
+
   # Build per-platform MCP Bundles (.mcpb) from the archives GoReleaser just
   # published, attach them to the release, and regenerate server.json so its
   # packages[].fileSha256 matches the exact bundles uploaded in this run
