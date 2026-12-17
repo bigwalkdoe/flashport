@@ -46,7 +46,7 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           mkdir -p archives
           gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --pattern "flashport-mcp_${version}_*" --dir archives
+            --pattern "flashport_${version}_*" --dir archives
           ls -la archives
       - name: Build MCPB bundles and rewrite server.json
         run: |
