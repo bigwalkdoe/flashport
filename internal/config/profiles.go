@@ -34,8 +34,27 @@ func NewStore() (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	p := filepath.Join(dir, "flashport-mcp", "profiles.json")
+	p := filepath.Join(dir, "flashport", "profiles.json")
+	_ = migrateLegacyProfiles(dir, p)
 	return &Store{path: p}, nil
+}
+
+// migrateLegacyProfiles copies profiles from the pre-rename config directory
+// when the new file does not exist yet. Best effort: failures leave the new
+// path in use without touching the legacy file.
+func migrateLegacyProfiles(configDir, newPath string) error {
+	if _, err := os.Stat(newPath); err == nil {
+		return nil
+	}
+	legacyPath := filepath.Join(configDir, "flashport-mcp", "profiles.json")
+	data, err := os.ReadFile(legacyPath)
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(newPath), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(newPath, data, 0o600)
 }
 
 // NewStoreAt creates a store backed by the given file path (for tests).
