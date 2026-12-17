@@ -1,0 +1,14 @@
+{
+  "name": "flashport",
+  "version": "0.2.0",
+  "description": "Ephemeral localhost tunnels and live HTTP inspection MCP server for AI coding agents",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/bigwalkdoe/flashport.git" },
+  "homepage": "https://github.com/bigwalkdoe/flashport#readme",
+  "bugs": { "url": "https://github.com/bigwalkdoe/flashport/issues" },
+  "bin": { "flashport": "bin/flashport.js" },
+  "files": ["bin", "scripts", "README.md"],
+  "scripts": { "postinstall": "node scripts/install.js", "test": "node --test" },
+  "engines": { "node": ">=18" },
+  "mcpName": "io.github.bigwalkdoe/flashport"
+}
