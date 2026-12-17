@@ -1,12 +1,12 @@
 <div align="center">
 
-# FlashPort (`flashport-mcp`)
+# FlashPort
 
 **Ephemeral localhost tunneling + live HTTP inspection for AI coding agents**
 
 [![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8.svg)](https://go.dev)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/bigwalkdoe/flashport-mcp/ci.yml?branch=main&label=CI)](https://github.com/bigwalkdoe/flashport-mcp/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/bigwalkdoe/flashport/ci.yml?branch=main&label=CI)](https://github.com/bigwalkdoe/flashport/actions/workflows/ci.yml)
 [![MCP Compatible](https://img.shields.io/badge/MCP-compatible-8A2BE2.svg)](https://modelcontextprotocol.io)
 
 Expose a local dev server to the internet or a private tailnet, inspect and replay HTTP traffic, then auto-expire the tunnel, all from your IDE via MCP.
@@ -15,19 +15,19 @@ Expose a local dev server to the internet or a private tailnet, inspect and repl
 
 </div>
 
-MCP Registry: `mcp-name: io.github.bigwalkdoe/flashport-mcp`
+MCP Registry: `mcp-name: io.github.bigwalkdoe/flashport`
 
 ---
 
-## Why FlashPort MCP?
+## Why FlashPort?
 
-When testing webhooks or sharing a WIP preview, you shouldn't have to leave your editor to juggle `ngrok` tabs or paste payloads by hand. **FlashPort MCP** keeps the loop inside your AI coding agent:
+When testing webhooks or sharing a WIP preview, you shouldn't have to leave your editor to juggle `ngrok` tabs or paste payloads by hand. **FlashPort** keeps the loop inside your AI coding agent:
 
 - **Ephemeral by default**: tunnels auto-expire (TTL) and can be capped by request count.
 - **Hybrid connectivity**: quick public tunnels (`cloudflared`) or private peer-to-peer via Tailscale (`tsnet`).
 - **Live inspection**: capture requests/responses with sensitive headers redacted; bodies are size-limited and buffered in memory.
 - **Replay**: resend a captured request (optionally overriding the body) to debug webhook handlers fast.
-- **Agent-native**: runs as a stdio MCP server (`flashport-mcp`) with five focused tools.
+- **Agent-native**: runs as a stdio MCP server (`flashport`) with five focused tools.
 
 ---
 
@@ -40,25 +40,32 @@ When testing webhooks or sharing a WIP preview, you shouldn't have to leave your
 
 ### Install
 
-**Go:**
+**npm (recommended):**
 ```bash
-go install github.com/bigwalkdoe/flashport-mcp/cmd/flashport-mcp@latest
+npx -y flashport
 ```
 
-**Prebuilt binaries:** download the archive for your OS/arch from [GitHub Releases](https://github.com/bigwalkdoe/flashport-mcp/releases), extract it, and put `flashport-mcp` on your `PATH`.
+> The npm package downloads the matching release binary for your platform on install and verifies its checksum.
+
+**Go:**
+```bash
+go install github.com/bigwalkdoe/flashport/cmd/flashport@latest
+```
+
+**Prebuilt binaries:** download the archive for your OS/arch from [GitHub Releases](https://github.com/bigwalkdoe/flashport/releases), extract it, and put `flashport` on your `PATH`.
 
 ### Build from source
 ```bash
-git clone https://github.com/bigwalkdoe/flashport-mcp.git
-cd flashport-mcp
-go build ./cmd/flashport-mcp
+git clone https://github.com/bigwalkdoe/flashport.git
+cd flashport
+go build ./cmd/flashport
 ```
 
 ---
 
 ## MCP Server Setup
 
-FlashPort MCP communicates over **stdio** (JSON-RPC). It speaks the MCP protocol revisions **2024-11-05 through 2026-07-28**: classic `initialize`-based negotiation for older revisions, and the stateless per-request `_meta` + `server/discover` flow for 2026-07-28.
+FlashPort communicates over **stdio** (JSON-RPC). It speaks the MCP protocol revisions **2024-11-05 through 2026-07-28**: classic `initialize`-based negotiation for older revisions, and the stateless per-request `_meta` + `server/discover` flow for 2026-07-28.
 
 ### Example: Cursor (`.cursor/mcp.json`) or Claude Desktop
 
@@ -66,7 +73,8 @@ FlashPort MCP communicates over **stdio** (JSON-RPC). It speaks the MCP protocol
 {
   "mcpServers": {
     "flashport": {
-      "command": "flashport-mcp",
+      "command": "npx",
+      "args": ["-y", "flashport"],
       "env": {
         "TS_AUTHKEY": "YOUR_TAILSCALE_AUTH_KEY"
       }
@@ -74,6 +82,8 @@ FlashPort MCP communicates over **stdio** (JSON-RPC). It speaks the MCP protocol
   }
 }
 ```
+
+Using the standalone binary instead? Set `"command": "flashport"` with no `args`.
 
 ### Tools
 
@@ -101,7 +111,7 @@ FlashPort MCP communicates over **stdio** (JSON-RPC). It speaks the MCP protocol
 - **Limits & expiry**: `ttl_minutes` clamped to **1,60** (default 15). Optional `max_requests` stops the tunnel after that many inspected requests. Use short TTLs and `max_requests` for public exposure.
 - **Tunnel access control**: optional `auth_token` can be set on `expose_local_port`; the returned tunnel URL gets `?token=<value>` appended and the inspector rejects (401) requests without it. Strongly recommended for `mode: "public"`.
 - **External dependencies**: `public` requires `cloudflared` on `PATH`. `p2p` requires a valid Tailscale auth key in the environment.
-- **Debug logging**: Set `FLASHPORT_MCP_DEBUG=1` to emit debug logs to **stderr** (stdout reserved for MCP JSON-RPC).
+- **Debug logging**: Set `FLASHPORT_DEBUG=1` to emit debug logs to **stderr** (legacy `FLASHPORT_MCP_DEBUG` still works; stdout reserved for MCP JSON-RPC).
 - **Public URLs**: anyone with the URL can reach your local service until the tunnel expires or is killed; if no `auth_token` was set, it stays open. Prefer setting `auth_token` (or app-level auth) and short TTLs.
 
 ---
@@ -116,17 +126,17 @@ go test -race ./...
 
 ### Building
 ```bash
-go build ./cmd/flashport-mcp
+go build ./cmd/flashport
 ```
 
 ### Releasing
-Releases are automated via GitHub Actions (`.github/workflows/release.yml`) when you push a version tag like `v0.1.0`:
+Releases are automated via GitHub Actions (`.github/workflows/release.yml`) when you push a version tag like `v0.2.0`:
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
-GoReleaser builds cross-platform binaries and publishes a GitHub Release (see `.goreleaser.yaml`). For a local dry run (no publish):
+GoReleaser builds cross-platform binaries and publishes a GitHub Release (see `.goreleaser.yaml`). The same workflow publishes the `flashport` npm package using the `NPM_TOKEN` repository secret (an npm token that can publish `flashport` and deprecate `flashport-mcp`), builds the per-platform MCPB bundles, and publishes them to the MCP Registry. For a local dry run (no publish):
 ```bash
 goreleaser release --snapshot --clean
 ```
@@ -136,9 +146,18 @@ Issues and pull requests are welcome. Please keep changes consistent with the ex
 
 ---
 
-## License
-MIT (see [LICENSE](LICENSE))
+## Migrating from `flashport-mcp`
+
+- **MCP client configs:** replace `"command": "flashport-mcp"` with `"command": "flashport"`, or use `"command": "npx", "args": ["-y", "flashport"]`.
+- **Go install:** the module moved to `github.com/bigwalkdoe/flashport`; use `go install github.com/bigwalkdoe/flashport/cmd/flashport@v0.2.0`. The old `github.com/bigwalkdoe/flashport-mcp` path no longer builds at `@latest`.
+- **Saved profiles:** existing profiles are copied from `~/.config/flashport-mcp/profiles.json` (or the OS equivalent) to `~/.config/flashport/profiles.json` on first start. The old file is left in place.
+- **Debug logging:** `FLASHPORT_MCP_DEBUG` still works; prefer `FLASHPORT_DEBUG`.
+- **npm:** `flashport-mcp` is deprecated; install `flashport`.
+
+---
 
 ## License
+
+MIT (see [LICENSE](LICENSE))
 
 Free to use locally. For supported/licensed use, get a license at [Arcvanti Devtools](https://arcvanti-devtools.fly.dev/catalog/) — or get the [Bundle](https://arcvanti-devtools.fly.dev/catalog/) for all tools.

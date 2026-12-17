@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are applied to the latest [GitHub Release](https://github.com/bigwalkdoe/flashport-mcp/releases) only.
+Security fixes are applied to the latest [GitHub Release](https://github.com/bigwalkdoe/flashport/releases) only.
 
 ## Reporting a vulnerability
 
