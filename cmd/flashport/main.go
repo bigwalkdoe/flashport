@@ -10,19 +10,23 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/bigwalkdoe/flashport-mcp/internal/license"
-	"github.com/bigwalkdoe/flashport-mcp/internal/mcp"
-	"github.com/bigwalkdoe/flashport-mcp/internal/tunnel"
+	"github.com/bigwalkdoe/flashport/internal/license"
+	"github.com/bigwalkdoe/flashport/internal/mcp"
+	"github.com/bigwalkdoe/flashport/internal/tunnel"
 )
 
 // version is overridden at build time by GoReleaser (see .goreleaser.yaml).
 var version = "dev"
 
+func debugEnabled() bool {
+	return os.Getenv("FLASHPORT_DEBUG") != "" || os.Getenv("FLASHPORT_MCP_DEBUG") != ""
+}
+
 func debugLogf(format string, args ...any) {
-	if os.Getenv("FLASHPORT_MCP_DEBUG") == "" {
+	if !debugEnabled() {
 		return
 	}
-	fmt.Fprintf(os.Stderr, "flashport-mcp debug: "+format+"\n", args...)
+	fmt.Fprintf(os.Stderr, "flashport debug: "+format+"\n", args...)
 }
 
 type JSONRPCRequest struct {
@@ -72,7 +76,7 @@ func main() {
 				_ = mgr.KillTunnel("all")
 				return
 			}
-			fmt.Fprintln(os.Stderr, "flashport-mcp: read error:", err)
+			fmt.Fprintln(os.Stderr, "flashport: read error:", err)
 			continue
 		}
 		var req JSONRPCRequest
@@ -184,7 +188,7 @@ func handleRequest(ctx context.Context, req JSONRPCRequest, handlers *mcp.Handle
 					"tools": map[string]interface{}{},
 				},
 				"serverInfo": map[string]interface{}{
-					"name":    "flashport-mcp",
+					"name":    "flashport",
 					"version": version,
 				},
 			},
@@ -218,11 +222,11 @@ func handleRequest(ctx context.Context, req JSONRPCRequest, handlers *mcp.Handle
 				},
 				"_meta": map[string]interface{}{
 					"io.modelcontextprotocol/serverInfo": map[string]interface{}{
-						"name":    "flashport-mcp",
+						"name":    "flashport",
 						"version": version,
 					},
 				},
-				"instructions": "FlashPort MCP exposes ephemeral localhost tunnels with live HTTP inspection and replay over MCP tools.",
+				"instructions": "FlashPort exposes ephemeral localhost tunnels with live HTTP inspection and replay over MCP tools.",
 				"ttlMs":        3600000,
 				"cacheScope":   "public",
 			},

@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/bigwalkdoe/flashport-mcp/internal/tunnel"
+	"github.com/bigwalkdoe/flashport/internal/tunnel"
 )
 
 func TestExposeLocalPortMissingPort(t *testing.T) {

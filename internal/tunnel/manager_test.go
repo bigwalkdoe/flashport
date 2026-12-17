@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/bigwalkdoe/flashport-mcp/internal/proxy"
+	"github.com/bigwalkdoe/flashport/internal/proxy"
 )
 
 func stubManager(url string, startErr error) *Manager {
