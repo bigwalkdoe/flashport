@@ -28,6 +28,14 @@ jobs:
         run: go build ./...
       - name: Test
         run: go test -race ./...
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+      - name: Test npm wrapper
+        working-directory: npm
+        run: |
+          npm test
+          npm pack --dry-run
       - name: Vulnerability check
         run: |
           go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
