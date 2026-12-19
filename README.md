@@ -5,7 +5,7 @@
 **Ephemeral localhost tunneling + live HTTP inspection for AI coding agents**
 
 [![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8.svg)](https://go.dev)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: Proprietary](https://img.shields.io/badge/License-Proprietary-blue.svg)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/bigwalkdoe/flashport/ci.yml?branch=main&label=CI)](https://github.com/bigwalkdoe/flashport/actions/workflows/ci.yml)
 [![MCP Compatible](https://img.shields.io/badge/MCP-compatible-8A2BE2.svg)](https://modelcontextprotocol.io)
 
@@ -158,6 +158,12 @@ Issues and pull requests are welcome. Please keep changes consistent with the ex
 
 ## License
 
-MIT (see [LICENSE](LICENSE))
+Proprietary. Copyright (c) 2026 bigwalkdoe. All rights reserved.
+No use, copy, modify, distribute, or sublicense rights are granted except
+under a commercial license agreement. Commercial licenses:
+https://arcvanti-devtools.fly.dev/catalog/
 
-Free to use locally. For supported/licensed use, get a license at [Arcvanti Devtools](https://arcvanti-devtools.fly.dev/catalog/) — or get the [Bundle](https://arcvanti-devtools.fly.dev/catalog/) for all tools.
+## Commercial License
+
+Evaluate locally. For supported/production use, get a commercial license at [Arcvanti Devtools](https://arcvanti-devtools.fly.dev/catalog/) — or get the [Bundle](https://arcvanti-devtools.fly.dev/catalog/) for all tools.
+
