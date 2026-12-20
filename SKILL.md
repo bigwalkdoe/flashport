@@ -42,7 +42,7 @@ expose_local_port(port: 3000, mode: "public", ttl_minutes: 15, auth_token: "<sec
 ## Rules of thumb
 
 - Tunnels forward only to `127.0.0.1:<port>` - make sure the dev server is actually listening there.
-- `ttl_minutes` is clamped to 1-60 (default 15); set `max_requests` for public exposure.
+- `ttl_minutes` must be between 1 and 60 (default 15); values outside that range are rejected. Set `max_requests` for public exposure.
 - Public URLs are open to anyone who has them until expiry - set `auth_token` (or app auth) and short TTLs.
 - Captured traffic lives in memory only; bodies are truncated and sensitive headers (`Authorization`, `Cookie`, API keys) are redacted in inspection output.
 - Replay reuses the original captured headers and body - treat it as a real request, not a dry run.
