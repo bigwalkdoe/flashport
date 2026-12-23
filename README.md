@@ -23,20 +23,20 @@ MCP Registry: `mcp-name: io.github.bigwalkdoe/flashport`
 
 When testing webhooks or sharing a WIP preview, you shouldn't have to leave your editor to juggle `ngrok` tabs or paste payloads by hand. **FlashPort** keeps the loop inside your AI coding agent:
 
-- **Ephemeral by default**: tunnels auto-expire (TTL) and can be capped by request count.
-- **Hybrid connectivity**: quick public tunnels (`cloudflared`) or private peer-to-peer via Tailscale (`tsnet`).
-- **Live inspection**: capture requests/responses with sensitive headers redacted; bodies are size-limited and buffered in memory.
-- **Replay**: resend a captured request (optionally overriding the body) to debug webhook handlers fast.
-- **Agent-native**: runs as a stdio MCP server (`flashport`) with five focused tools.
+• **Ephemeral by default**: tunnels auto-expire (TTL) and can be capped by request count.
+• **Hybrid connectivity**: quick public tunnels (`cloudflared`) or private peer-to-peer via Tailscale (`tsnet`).
+• **Live inspection**: capture requests/responses with sensitive headers redacted; bodies are size-limited and buffered in memory.
+• **Replay**: resend a captured request (optionally overriding the body) to debug webhook handlers fast.
+• **Agent-native**: runs as a stdio MCP server (`flashport`) with five focused tools.
 
 ---
 
 ## Quickstart
 
 ### Prerequisites
-- **Go 1.27+** (to build/install from source)
-- **`cloudflared`** on `PATH` for `mode: "public"` (Cloudflare quick tunnels)
-- A Tailscale auth key (`TS_AUTHKEY` or `FLASHPORT_TS_KEY`) for `mode: "p2p"`
+• **Go 1.27+** (to build/install from source)
+• **`cloudflared`** on `PATH` for `mode: "public"` (Cloudflare quick tunnels)
+• A Tailscale auth key (`TS_AUTHKEY` or `FLASHPORT_TS_KEY`) for `mode: "p2p"`
 
 ### Install
 
@@ -104,15 +104,15 @@ Using the standalone binary instead? Set `"command": "flashport"` with no `args`
 
 ## Production / security notes
 
-- **`mode: "public"`** uses `cloudflared` quick tunnels: traffic is routed through Cloudflare's tunnel infrastructure to reach your local app. Use only for traffic you're comfortable exposing this way; avoid highly sensitive data unless you understand the risks.
-- **`mode: "p2p"`** uses Tailscale (`tsnet`) with an ephemeral node. Requires `TS_AUTHKEY` or `FLASHPORT_TS_KEY`. The returned URL is `http://<node>.<tailnet>.ts.net` (or the node's tailnet IP when MagicDNS is unavailable); traffic is encrypted by WireGuard and never exposed publicly. Prefer this for private sharing.
-- **Inspection & privacy**: Captured requests/responses are held **in memory** (bounded ring buffer). Bodies are capped/truncated when large. Sensitive headers (e.g. `Authorization`, `Cookie`, `Set-Cookie`, API-key headers) are **redacted** in inspection output. **Replay** reuses original captured headers/body for the replay call,use carefully.
-- **Forwarding scope**: Tunnels forward only to **`127.0.0.1`** on the specified port.
-- **Limits & expiry**: `ttl_minutes` must be between **1** and **60** (default 15); out-of-range values are rejected. Optional `max_requests` stops the tunnel after that many inspected requests. Use short TTLs and `max_requests` for public exposure.
-- **Tunnel access control**: optional `auth_token` can be set on `expose_local_port`; the returned tunnel URL gets `?token=<value>` appended and the inspector rejects (401) requests without it. Strongly recommended for `mode: "public"`.
-- **External dependencies**: `public` requires `cloudflared` on `PATH`. `p2p` requires a valid Tailscale auth key in the environment.
-- **Debug logging**: Set `FLASHPORT_DEBUG=1` to emit debug logs to **stderr** (legacy `FLASHPORT_MCP_DEBUG` still works; stdout reserved for MCP JSON-RPC).
-- **Public URLs**: anyone with the URL can reach your local service until the tunnel expires or is killed; if no `auth_token` was set, it stays open. Prefer setting `auth_token` (or app-level auth) and short TTLs.
+• **`mode: "public"`** uses `cloudflared` quick tunnels: traffic is routed through Cloudflare's tunnel infrastructure to reach your local app. Use only for traffic you're comfortable exposing this way; avoid highly sensitive data unless you understand the risks.
+• **`mode: "p2p"`** uses Tailscale (`tsnet`) with an ephemeral node. Requires `TS_AUTHKEY` or `FLASHPORT_TS_KEY`. The returned URL is `http://<node>.<tailnet>.ts.net` (or the node's tailnet IP when MagicDNS is unavailable); traffic is encrypted by WireGuard and never exposed publicly. Prefer this for private sharing.
+• **Inspection & privacy**: Captured requests/responses are held **in memory** (bounded ring buffer). Bodies are capped/truncated when large. Sensitive headers (e.g. `Authorization`, `Cookie`, `Set-Cookie`, API-key headers) are **redacted** in inspection output. **Replay** reuses original captured headers/body for the replay call,use carefully.
+• **Forwarding scope**: Tunnels forward only to **`127.0.0.1`** on the specified port.
+• **Limits & expiry**: `ttl_minutes` must be between **1** and **60** (default 15); out-of-range values are rejected. Optional `max_requests` stops the tunnel after that many inspected requests. Use short TTLs and `max_requests` for public exposure.
+• **Tunnel access control**: optional `auth_token` can be set on `expose_local_port`; the returned tunnel URL gets `?token=<value>` appended and the inspector rejects (401) requests without it. Strongly recommended for `mode: "public"`.
+• **External dependencies**: `public` requires `cloudflared` on `PATH`. `p2p` requires a valid Tailscale auth key in the environment.
+• **Debug logging**: Set `FLASHPORT_DEBUG=1` to emit debug logs to **stderr** (legacy `FLASHPORT_MCP_DEBUG` still works; stdout reserved for MCP JSON-RPC).
+• **Public URLs**: anyone with the URL can reach your local service until the tunnel expires or is killed; if no `auth_token` was set, it stays open. Prefer setting `auth_token` (or app-level auth) and short TTLs.
 
 ---
 
@@ -148,11 +148,11 @@ Issues and pull requests are welcome. Please keep changes consistent with the ex
 
 ## Migrating from `flashport-mcp`
 
-- **MCP client configs:** replace `"command": "flashport-mcp"` with `"command": "flashport"`, or use `"command": "npx", "args": ["-y", "flashport"]`.
-- **Go install:** the module moved to `github.com/bigwalkdoe/flashport`; use `go install github.com/bigwalkdoe/flashport/cmd/flashport@v0.2.0`. The old `github.com/bigwalkdoe/flashport-mcp` path no longer builds at `@latest`.
-- **Saved profiles:** existing profiles are copied from `~/.config/flashport-mcp/profiles.json` (or the OS equivalent) to `~/.config/flashport/profiles.json` on first start. The old file is left in place.
-- **Debug logging:** `FLASHPORT_MCP_DEBUG` still works; prefer `FLASHPORT_DEBUG`.
-- **npm:** `flashport-mcp` is deprecated; install `flashport`.
+• **MCP client configs:** replace `"command": "flashport-mcp"` with `"command": "flashport"`, or use `"command": "npx", "args": ["-y", "flashport"]`.
+• **Go install:** the module moved to `github.com/bigwalkdoe/flashport`; use `go install github.com/bigwalkdoe/flashport/cmd/flashport@v0.2.0`. The old `github.com/bigwalkdoe/flashport-mcp` path no longer builds at `@latest`.
+• **Saved profiles:** existing profiles are copied from `~/.config/flashport-mcp/profiles.json` (or the OS equivalent) to `~/.config/flashport/profiles.json` on first start. The old file is left in place.
+• **Debug logging:** `FLASHPORT_MCP_DEBUG` still works; prefer `FLASHPORT_DEBUG`.
+• **npm:** `flashport-mcp` is deprecated; install `flashport`.
 
 ---
 
@@ -165,5 +165,5 @@ https://arcvanti-devtools.fly.dev/catalog/
 
 ## Commercial License
 
-Evaluate locally. For supported/production use, get a commercial license at [Arcvanti Devtools](https://arcvanti-devtools.fly.dev/catalog/) — or get the [Bundle](https://arcvanti-devtools.fly.dev/catalog/) for all tools.
+Evaluate locally. For supported/production use, get a commercial license at [Arcvanti Devtools](https://arcvanti-devtools.fly.dev/catalog/): or get the [Bundle](https://arcvanti-devtools.fly.dev/catalog/) for all tools.
 
