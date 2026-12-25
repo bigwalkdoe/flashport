@@ -5,6 +5,7 @@
 package license
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -18,6 +19,24 @@ type response struct {
 	Valid bool `json:"valid"`
 }
 
+type request struct {
+	Key     string `json:"key"`
+	Product string `json:"product"`
+}
+
+func validateServer(server string) (*url.URL, error) {
+	u, err := url.Parse(server)
+	if err != nil {
+		return nil, fmt.Errorf("invalid LICENSE_SERVER URL: %w", err)
+	}
+	host := u.Hostname()
+	isLocal := host == "localhost" || host == "127.0.0.1" || host == "::1"
+	if u.Scheme != "https" && !isLocal {
+		return nil, fmt.Errorf("LICENSE_SERVER must use https (got scheme %q)", u.Scheme)
+	}
+	return u, nil
+}
+
 // Check returns nil when enforcement is disabled or the key validates.
 func Check() error {
 	if os.Getenv("DEVTOOLS_ENFORCE") != "1" {
@@ -29,15 +48,34 @@ func Check() error {
 	}
 	server := os.Getenv("LICENSE_SERVER")
 	if server == "" {
-		server = "https://licenses.example.com"
+		server = "https://arcvanti-devtools.fly.dev"
 	}
-	u := strings.TrimRight(server, "/") + "/license/validate?key=" + url.QueryEscape(key) + "&product=flashport"
+	base, err := validateServer(strings.TrimRight(server, "/"))
+	if err != nil {
+		return err
+	}
+	endpoint := strings.TrimRight(base.String(), "/") + "/license/validate"
+
+	payload, err := json.Marshal(request{Key: key, Product: "flashport"})
+	if err != nil {
+		return fmt.Errorf("marshal license request: %w", err)
+	}
+
 	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Get(u)
+	req, err := http.NewRequest(http.MethodPost, endpoint, bytes.NewReader(payload))
+	if err != nil {
+		return fmt.Errorf("build license request: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := client.Do(req)
 	if err != nil {
 		return fmt.Errorf("license server unreachable: %w", err)
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return fmt.Errorf("license validation failed with HTTP status %d", resp.StatusCode)
+	}
 	var r response
 	if err := json.NewDecoder(resp.Body).Decode(&r); err != nil {
 		return fmt.Errorf("invalid license server response: %w", err)
