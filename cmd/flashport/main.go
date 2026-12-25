@@ -144,6 +144,24 @@ func requestProtocolVersion(req JSONRPCRequest) string {
 	return ""
 }
 
+// resultProtocolVersion returns the protocol version a response should be
+// annotated for. initialize carries it in params; stateless requests in _meta.
+func resultProtocolVersion(req JSONRPCRequest) string {
+	if pv := requestProtocolVersion(req); pv != "" {
+		return pv
+	}
+	if req.Method != "initialize" {
+		return ""
+	}
+	var params struct {
+		ProtocolVersion string `json:"protocolVersion"`
+	}
+	if err := json.Unmarshal(req.Params, &params); err != nil {
+		return ""
+	}
+	return params.ProtocolVersion
+}
+
 func unsupportedProtocolVersion(req JSONRPCRequest, requested string) *JSONRPCResponse {
 	return &JSONRPCResponse{
 		JSONRPC: "2.0",
@@ -168,7 +186,32 @@ func negotiateProtocolVersion(requested string) string {
 	return latestProtocolVersion
 }
 
+// handleRequest dispatches a JSON-RPC request and, for the 2026-07-28
+// stateless revision, adds the required resultType to successful results and
+// cache metadata to list results. Earlier revisions omit these fields; clients
+// treat an absent resultType as complete.
 func handleRequest(ctx context.Context, req JSONRPCRequest, handlers *mcp.Handlers) *JSONRPCResponse {
+	resp := handleRequestResult(ctx, req, handlers)
+	if resp == nil || resp.Error != nil {
+		return resp
+	}
+	if resultProtocolVersion(req) != statelessProtocolVersion {
+		return resp
+	}
+	result, ok := resp.Result.(map[string]interface{})
+	if !ok {
+		return resp
+	}
+	result["resultType"] = "complete"
+	if req.Method == "tools/list" {
+		// The tool set is static, so it is safe to cache publicly.
+		result["ttlMs"] = int64(3600000)
+		result["cacheScope"] = "public"
+	}
+	return resp
+}
+
+func handleRequestResult(ctx context.Context, req JSONRPCRequest, handlers *mcp.Handlers) *JSONRPCResponse {
 	switch req.Method {
 	case "initialize":
 		var params struct {
