@@ -5,7 +5,7 @@
 **Ephemeral localhost tunneling + live HTTP inspection for AI coding agents**
 
 [![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8.svg)](https://go.dev)
-[![License: Proprietary](https://img.shields.io/badge/License-Proprietary-blue.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/bigwalkdoe/flashport/ci.yml?branch=main&label=CI)](https://github.com/bigwalkdoe/flashport/actions/workflows/ci.yml)
 [![MCP Compatible](https://img.shields.io/badge/MCP-compatible-8A2BE2.svg)](https://modelcontextprotocol.io)
 
@@ -158,22 +158,7 @@ Issues and pull requests are welcome. Please keep changes consistent with the ex
 
 ## License
 
-Proprietary. Copyright (c) 2026 bigwalkdoe. All rights reserved.
-No use, copy, modify, distribute, or sublicense rights are granted except
-under a commercial license agreement. Commercial licenses:
-https://arcvanti-devtools.fly.dev/catalog/
+Community edition: Apache License 2.0. Copyright (c) 2026 bigwalkdoe. See [LICENSE](LICENSE).
 
-## Commercial License
-
-Evaluate locally. For supported/production use, get a commercial license at [Arcvanti Devtools](https://arcvanti-devtools.fly.dev/catalog/): or get the [Bundle](https://arcvanti-devtools.fly.dev/catalog/) for all tools.
-
-### Activate a license
-
-```bash
-export DEVTOOLS_LICENSE_KEY="your-license-key"
-export DEVTOOLS_ENFORCE=1
-flashport-mcp
-```
-
-License validation is opt-in. When `DEVTOOLS_ENFORCE=1`, `flashport-mcp` validates the key once at startup against the Arcvanti license server (`LICENSE_SERVER` overrides the default). When unset, no license check runs.
+Evaluate locally under the Apache-2.0 license.
 
